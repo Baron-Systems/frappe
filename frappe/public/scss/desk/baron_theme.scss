@@ -1086,3 +1086,49 @@ html[data-brand="baron"]:not([data-theme="dark"]),
 		}
 	}
 }
+
+// ---------------------------------------------------------------------------
+// A field with a button attached (e.g. the list's "ID ≈" filter): one joined
+// control — same height, background and border; only the outer corners round.
+// Logical properties, so it is right in RTL and LTR alike.
+// ---------------------------------------------------------------------------
+[data-brand="baron"] {
+	.frappe-control .input-group {
+		flex-wrap: nowrap;
+		> input:not(:last-child),
+		> .form-control:not(:last-child) {
+			border-radius: 10px !important;
+			border-start-end-radius: 0 !important;
+			border-end-end-radius: 0 !important;
+			border-inline-end-width: 0 !important;
+			margin-inline-end: 0 !important;
+		}
+		.input-group-btn {
+			display: flex;
+		}
+		.match-type-dropdown-btn {
+			align-self: stretch;
+			height: auto !important;
+			padding: 0 10px;
+			border: 1px solid var(--baron-field-border) !important;
+			border-radius: 0 !important;
+			border-start-end-radius: 10px !important;
+			border-end-end-radius: 10px !important;
+			background: var(--baron-field-bg) !important;
+			color: var(--text-muted);
+			box-shadow: none !important;
+			.icon {
+				width: 14px;
+				height: 14px;
+			}
+			&:hover {
+				background: var(--baron-tint) !important;
+				color: var(--text-color);
+			}
+		}
+		// the whole unit lights up when the field has focus
+		&:focus-within .match-type-dropdown-btn {
+			border-color: var(--primary) !important;
+		}
+	}
+}

@@ -11,12 +11,12 @@
 		<label class="form-label sr-only" for="login_email">{{ login_label or _("Email")}}</label>
 		<div class="email-field">
 			<input type="text" id="login_email" class="form-control"
-				placeholder="{% if login_name_placeholder %}{{ login_name_placeholder  }}{% else %}{{ _('Mohammed@example.com') }}{% endif %}"
+				placeholder="{{ login_name_placeholder or login_label or _('Email') }}"
 				required autofocus autocomplete="username">
 
-			<svg class="field-icon email-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
-				xmlns="http://www.w3.org/2000/svg">
-				<use class="es-lock" href="#es-line-email"></use>
+			<svg class="field-icon email-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+				stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>
 			</svg>
 		</div>
 	</div>
@@ -24,22 +24,17 @@
 	<div class="form-group">
 		<label class="form-label sr-only" for="login_password">{{ _("Password") }}</label>
 		<div class="password-field">
-			<input type="password" id="login_password" class="form-control" placeholder="•••••"
+			<input type="password" id="login_password" class="form-control" placeholder="{{ _('Password') }}"
 				autocomplete="current-password" required>
 
-			<svg class="field-icon password-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
-				xmlns="http://www.w3.org/2000/svg">
-					<use class="es-lock" href="#es-line-lock"></use>
+			<svg class="field-icon password-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+				stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
 			</svg>
 			<span toggle="#login_password" class="toggle-password text-muted">{{ _('Show') }}</span>
 		</div>
 	</div>
 
-	{% if not disable_user_pass_login %}
-	<p class="forgot-password-message">
-		<a href="#forgot">{{ _("Forgot Password?") }}</a>
-	</p>
-	{% endif %}
 </div>
 {% endif %}
 <div class="page-card-actions">
@@ -59,15 +54,49 @@
 {% endblock %}
 
 {% macro logo_section(title=null) %}
+{# Baron login: the brand is drawn once at the top of the panel (see
+   page_container below); each section only gets its heading here #}
+{% if title %}
 <div class="page-card-head">
-	<img class="app-logo" src="{{ logo }}">
-	{% if title %}
 	<h4>{{ _(title)}}</h4>
-	{% else %}
-	<h4>{{ _('Login to {0}').format(app_name or _("AL Baron Systems")) }}</h4>
-	{% endif %}
 </div>
+{% endif %}
 {% endmacro %}
+
+{# Split screen: wave + about text on one side, the sign-in panel on the other #}
+{% block page_container %}
+<main class="baron-login">
+	<section class="baron-login-panel">
+		<header class="baron-brand">
+			<img class="baron-brand-mark" src="{{ logo }}" alt="">
+			<div class="baron-brand-text" dir="ltr" lang="en">
+				<span class="baron-brand-kicker">AL BARON SYSTEMS</span>
+				<span class="baron-brand-name">Baron Systems</span>
+				<span class="baron-brand-badge">Business Management System</span>
+			</div>
+		</header>
+		<div class="baron-login-forms">
+			{{ self.page_content() }}
+		</div>
+		<footer class="baron-login-foot" dir="ltr" lang="en">
+			<a href="https://albaronsystems.com/" target="_blank" rel="noopener">Website</a>
+			<span aria-hidden="true">|</span>
+			<span>&copy; Baron Systems</span>
+		</footer>
+	</section>
+	<aside class="baron-login-hero">
+		<img class="baron-login-wave" src="/assets/frappe/images/baron-login-wave.svg" alt="" aria-hidden="true">
+		<canvas class="baron-login-wave-canvas" aria-hidden="true"></canvas>
+		{# English copy: direction set here (not in CSS) so the RTL stylesheet can't flip it #}
+		<div class="baron-login-copy" dir="ltr" lang="en">
+			<h1>Baron Systems</h1>
+			<p>A comprehensive technology ecosystem providing advanced solutions for business management and digital infrastructure, including data management systems, cloud storage, backup and disaster recovery, with a strong focus on high performance, reliability, and information security.</p>
+			<p>Baron Systems develops and operates flexible, scalable technology infrastructure designed to serve businesses and institutions, supporting digital transformation, operational efficiency, and business continuity.</p>
+			<p class="baron-login-credit"><strong>Management &amp; Supervision: Mohammad Fayez Tarda.</strong></p>
+		</div>
+	</aside>
+</main>
+{% endblock %}
 
 {% block page_content %}
 
@@ -84,7 +113,7 @@
 		{{ logo_section() }}
 		<div class="login-content page-card">
 			<form class="form-signin form-login" role="form">
-				{%- if social_login or login_with_email_link -%}
+				{%- if social_login -%}
 				<div class="page-card-body">
 					<form class="form-signin form-login" role="form">
 						{{ email_login_body() }}
@@ -122,15 +151,6 @@
 						</div>
 						{% endif %}
 
-						{% if login_with_email_link %}
-						<div class="login-with-email-link social-login-buttons">
-							<div class="login-button-wrapper">
-								<a href="#login-with-email-link"
-									class="btn btn-block btn-default btn-sm btn-login-option btn-login-with-email-link">
-									{{ _("Login with Email Link") }}</a>
-							</div>
-						</div>
-						{% endif %}
 					</div>
 				</div>
 				{% else %}
@@ -234,6 +254,7 @@
 
 {% block script %}
 <script>{% include "templates/includes/login/login.js" %}</script>
+<script>{% include "templates/includes/login/baron_wave.js" %}</script>
 {% endblock %}
 
 {% block sidebar %}{% endblock %}
