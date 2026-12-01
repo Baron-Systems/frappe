@@ -122,7 +122,7 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 	// bar is set up — make sure it exists before we use it.
 	ensure_standard_items() {
 		const sidebar = frappe.app?.sidebar;
-		if (sidebar && !sidebar.standard_items_setup && sidebar.add_standard_items) {
+		if (sidebar?.wrapper && !sidebar.standard_items_setup && sidebar.add_standard_items) {
 			try {
 				sidebar.add_standard_items();
 			} catch (e) {
@@ -135,7 +135,7 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 		const body = document.body;
 		if (open === undefined) open = !body.classList.contains("baron-drawer-open");
 		body.classList.toggle("baron-drawer-open", open);
-		if (open && frappe.app?.sidebar && !frappe.app.sidebar.sidebar_expanded) {
+		if (open && frappe.app?.sidebar?.wrapper && !frappe.app.sidebar.sidebar_expanded) {
 			try {
 				frappe.app.sidebar.open();
 			} catch (e) {

@@ -345,6 +345,8 @@ frappe.ui.Sidebar = class Sidebar {
 	// set_workspace_sidebar is idempotent, so re-running it here is a no-op
 	// unless the route actually warrants a different sidebar.
 	refresh() {
+		// no side bar is built until the setup wizard is complete
+		if (!this.wrapper) return;
 		if (!frappe.container.page.page) return;
 		if (frappe.container.page.page.hide_sidebar) {
 			this.wrapper.hide();
@@ -354,6 +356,7 @@ frappe.ui.Sidebar = class Sidebar {
 		this.set_workspace_sidebar();
 	}
 	toggle(hide) {
+		if (!this.wrapper) return;
 		if (hide) {
 			this.wrapper.hide();
 		} else {
