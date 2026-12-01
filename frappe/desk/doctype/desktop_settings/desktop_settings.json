@@ -5,7 +5,14 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "icon_style"
+  "icon_style",
+  "home_section",
+  "home_show_cards",
+  "home_number_cards",
+  "home_show_recent",
+  "home_recent_limit",
+  "home_show_quick_create",
+  "home_quick_create"
  ],
  "fields": [
   {
@@ -14,13 +21,58 @@
    "fieldtype": "Select",
    "label": "Icon Style",
    "options": "Subtle\nSolid"
+  },
+  {
+   "fieldname": "home_section",
+   "fieldtype": "Section Break",
+   "label": "Home Screen"
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_cards",
+   "fieldtype": "Check",
+   "label": "Show Number Cards"
+  },
+  {
+   "depends_on": "home_show_cards",
+   "description": "Each user only sees the cards whose data they are allowed to read. Create cards from Number Card (count / sum / average with filters).",
+   "fieldname": "home_number_cards",
+   "fieldtype": "Table",
+   "label": "Number Cards",
+   "options": "Number Card Link"
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_recent",
+   "fieldtype": "Check",
+   "label": "Show Recently Opened"
+  },
+  {
+   "default": "5",
+   "depends_on": "home_show_recent",
+   "fieldname": "home_recent_limit",
+   "fieldtype": "Int",
+   "label": "Recently Opened Limit"
+  },
+  {
+   "default": "1",
+   "fieldname": "home_show_quick_create",
+   "fieldtype": "Check",
+   "label": "Show Quick Create"
+  },
+  {
+   "depends_on": "home_show_quick_create",
+   "fieldname": "home_quick_create",
+   "fieldtype": "Table",
+   "label": "Quick Create",
+   "options": "Desktop Quick Create"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-01-12 14:14:52.189474",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Desktop Settings",

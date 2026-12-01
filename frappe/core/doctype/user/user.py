@@ -86,7 +86,7 @@ class User(Document):
 		default_app: DF.Literal[None]
 		default_workspace: DF.Link | None
 		defaults: DF.Table[DefaultValue]
-		desk_theme: DF.Literal["Light", "Dark", "Automatic"]
+		desk_theme: DF.Literal["Baron", "Baron Dark", "Light", "Dark", "Sky Blue", "Automatic"]
 		document_follow_frequency: DF.Literal["Hourly", "Daily", "Weekly"]
 		document_follow_notify: DF.Check
 		email: DF.Data
@@ -1471,7 +1471,7 @@ def generate_keys(user: str):
 
 @frappe.whitelist()
 def switch_theme(theme):
-	if theme in ["Dark", "Light", "Sky Blue", "Automatic"]:
+	if theme in ["Baron", "Baron Dark", "Dark", "Light", "Sky Blue", "Automatic"]:
 		frappe.db.set_value("User", frappe.session.user, "desk_theme", theme)
 
 

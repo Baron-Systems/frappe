@@ -59,6 +59,7 @@ def get_bootinfo():
 	desk_views.add_to_boot(bootinfo)
 	load_desktop_data(bootinfo)
 	bootinfo.desktop_icons = get_desktop_icons(bootinfo=bootinfo)
+	bootinfo.desktop_layout = get_user_desktop_layout()
 	bootinfo.letter_heads = get_letter_heads()
 	bootinfo.active_domains = frappe.get_active_domains()
 	bootinfo.all_domains = frappe.get_all("Domain", pluck="name")
@@ -533,3 +534,17 @@ def add_user_specific_sidebar(sidebar_items):
 			sidebar_items[sidebar_name] = sidebar_items.pop(sidebar)
 		except KeyError:
 			pass
+
+
+def get_user_desktop_layout():
+	"""Saved desktop icon order of the current user (used by the Baron dock on every page)."""
+	import json
+
+	layout = frappe.db.get_value("Desktop Layout", frappe.session.user, "layout")
+	if not layout:
+		return None
+	try:
+		layout = json.loads(layout)
+	except (TypeError, ValueError):
+		return None
+	return layout if isinstance(layout, list) and layout else None

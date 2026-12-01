@@ -266,6 +266,159 @@ class DesktopPage {
 			this.start_editing_layout();
 		}
 		this.setup();
+		this.setup_baron_home();
+		// the bottom dock mirrors this layout
+		frappe.ui.baron?.dock?.render();
+	}
+	setup_baron_home() {
+		const me = this;
+		const $home = this.page.body.find(".baron-home");
+		if (!$home.length) return;
+		const hour = new Date().getHours();
+		const full_name =
+			frappe.boot.user_info?.[frappe.session.user]?.fullname || frappe.session.user_fullname || "";
+		const first_name = (full_name || "").split(" ")[0];
+		const greeting = hour < 12 ? __("صباح الخير") : __("مساء الخير");
+		$home.find(".baron-home-greeting").text(first_name ? `${greeting}، ${first_name}` : greeting);
+		let date_text;
+		try {
+			date_text = new Date().toLocaleDateString(frappe.boot.lang || undefined, {
+				weekday: "long",
+				day: "numeric",
+				month: "long",
+				year: "numeric",
+			});
+		} catch (e) {
+			date_text = frappe.datetime.str_to_user(frappe.datetime.get_today());
+		}
+		$home.find(".baron-home-date").text(date_text);
+
+		const $search = $home.find(".baron-home-search");
+		if (frappe.boot.desk_settings?.search_bar) {
+			$search
+				.html(
+					`${frappe.utils.icon("search", "md")}<span>${__(
+						"ابحث في كل شيء: فاتورة، عميل، صنف، تقرير…"
+					)}</span><kbd>${frappe.utils.is_mac() ? "⌘K" : "Ctrl+K"}</kbd>`
+				)
+				.off("click")
+				.on("click", () => $("#desktop-navbar-modal-search").trigger("click"));
+		} else {
+			$search.hide();
+		}
+
+		$home
+			.find(".baron-home-edit")
+			.html(`${frappe.utils.icon("layout-grid", "sm")}<span>${__("ترتيب التطبيقات")}</span>`)
+			.off("click")
+			.on("click", () => {
+				frappe.new_desktop_icons = JSON.parse(JSON.stringify(frappe.desktop_icons));
+				me.start_editing_layout();
+			});
+
+		this.render_baron_board();
+	}
+	render_baron_board() {
+		const $board = this.page.body.find(".baron-home-board");
+		if (!$board.length) return;
+		frappe
+			.xcall("frappe.desk.doctype.desktop_settings.desktop_settings.get_home_settings")
+			.then((settings) => {
+				$board.empty();
+				if (!settings) return;
+				this.render_baron_cards($board, settings);
+				const $cols = $(`<div class="baron-home-cols"></div>`).appendTo($board);
+				if (settings.show_recent) this.render_baron_recent($cols, settings.recent_limit);
+				if (settings.show_quick_create && settings.quick_create.length) {
+					this.render_baron_quick_create($cols, settings.quick_create);
+				}
+				if (!$cols.children().length) $cols.remove();
+				$cols.toggleClass("single", $cols.children().length === 1);
+			})
+			.catch((e) => console.warn("Baron home: could not load settings", e));
+	}
+	render_baron_cards($board, settings) {
+		if (!settings.show_cards) return;
+		const configure_link = settings.can_configure
+			? `<a class="baron-home-configure" href="/desk/desktop-settings">${frappe.utils.icon(
+					"settings",
+					"xs"
+			  )} ${__("تخصيص الصفحة الرئيسية")}</a>`
+			: "";
+		if (!settings.cards.length) {
+			if (settings.can_configure) {
+				$board.append(`<div class="baron-home-empty">
+					<div>
+						<strong>${__("لا توجد بطاقات أرقام بعد")}</strong>
+						<p>${__(
+							"أضف بطاقات من إعدادات سطح المكتب، مثل مبيعات اليوم أو الفواتير المتأخرة. كل بطاقة تُبنى من Number Card: تختار الجدول والعملية (عدد، مجموع، متوسط) والفلاتر."
+						)}</p>
+					</div>
+					${configure_link}
+				</div>`);
+			}
+			return;
+		}
+		const $section = $(`<div class="baron-home-section">
+			<div class="baron-home-section-head">${configure_link}</div>
+			<div class="baron-home-cards"></div>
+		</div>`).appendTo($board);
+		const $cards = $section.find(".baron-home-cards");
+		settings.cards.forEach((card) => {
+			frappe.widget.make_widget({
+				widget_type: "number_card",
+				container: $cards,
+				name: card.name,
+				number_card_name: card.name,
+				label: card.label,
+			});
+		});
+	}
+	render_baron_recent($cols, limit) {
+		const recent = (frappe.ui.baron?.tabs?.recent || []).slice(0, limit || 5);
+		const esc = frappe.utils.escape_html;
+		const rows = recent.length
+			? recent
+					.map((r) => {
+						const icon = r.app && frappe.ui.baron.dock?.icons_by_label?.[r.app];
+						const visual = icon
+							? `<span class="baron-tile">${frappe.ui.baron.icon_visual(icon)}</span>`
+							: `<span class="baron-tile baron-tab-letter">${esc(
+									(r.title || "?").charAt(0).toUpperCase()
+							  )}</span>`;
+						return `<li><a href="${encodeURI(r.url)}">
+							${visual}
+							<span class="baron-recent-text">
+								<span class="baron-recent-title">${esc(r.title || r.docname)}</span>
+								<span class="baron-recent-sub">${esc(__(r.doctype))} · ${esc(
+							frappe.datetime.prettyDate(new Date(r.opened))
+						)}</span>
+							</span>
+						</a></li>`;
+					})
+					.join("")
+			: `<li class="baron-home-muted">${__("المستندات التي تفتحها ستظهر هنا.")}</li>`;
+		$cols.append(`<div class="baron-home-panel">
+			<div class="baron-home-panel-head"><h2>${__("آخر ما فتحته")}</h2></div>
+			<ul class="baron-recent">${rows}</ul>
+		</div>`);
+	}
+	render_baron_quick_create($cols, items) {
+		const esc = frappe.utils.escape_html;
+		const $panel = $(`<div class="baron-home-panel">
+			<div class="baron-home-panel-head"><h2>${__("إنشاء سريع")}</h2></div>
+			<div class="baron-quick">${items
+				.map(
+					(item) => `<button class="btn-reset" data-doctype="${esc(item.document_type)}">
+						<span class="baron-quick-plus">${frappe.utils.icon("plus", "sm")}</span>
+						<span>${esc(item.label ? __(item.label) : __("New {0}", [__(item.document_type)]))}</span>
+					</button>`
+				)
+				.join("")}</div>
+		</div>`).appendTo($cols);
+		$panel.on("click", "button[data-doctype]", (e) => {
+			frappe.new_doc(e.currentTarget.getAttribute("data-doctype"));
+		});
 	}
 	setup() {
 		$(document).trigger("desktop_screen", { desktop: this });

@@ -47,6 +47,10 @@ import "./frappe/ui/menu.js";
 import "./frappe/ui/capture.js";
 import "./frappe/ui/app_icon.js";
 import "./frappe/ui/theme_switcher.js";
+import "./frappe/ui/baron/dock.js";
+import "./frappe/ui/baron/tabs.js";
+import "./frappe/ui/baron/topbar.js";
+import "./frappe/ui/baron/init.js";
 
 import "./frappe/model/model.js";
 import "./frappe/db.js";

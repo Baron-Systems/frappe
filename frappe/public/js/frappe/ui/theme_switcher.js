@@ -55,6 +55,16 @@ frappe.ui.ThemeSwitcher = class ThemeSwitcher {
 		return new Promise((resolve) => {
 			this.themes = [
 				{
+					name: "baron",
+					label: __("Baron"),
+					info: __("Baron Theme (Navy & Gold)"),
+				},
+				{
+					name: "baron dark",
+					label: __("Baron Night"),
+					info: __("Baron Dark Theme"),
+				},
+				{
 					name: "light",
 					label: __("Light"),
 					info: __("Light Theme"),
@@ -84,12 +94,14 @@ frappe.ui.ThemeSwitcher = class ThemeSwitcher {
 
 	get_preview_html(theme) {
 		const is_auto_theme = theme.name === "automatic";
+		const attrs = frappe.ui.get_theme_attributes(is_auto_theme ? "light" : theme.name);
+		const brand_attr = attrs.brand ? `data-brand="${attrs.brand}"` : "";
 		const preview = $(`<div class="${this.current_theme == theme.name ? "selected" : ""}">
-			<div data-theme="${is_auto_theme ? "light" : theme.name}"
+			<div data-theme="${attrs.theme}" ${brand_attr}
 				data-is-auto-theme="${is_auto_theme}" title="${theme.info}">
 				<div class="background">
 					<div>
-						<div class="preview-check" data-theme="${is_auto_theme ? "dark" : theme.name}">
+						<div class="preview-check" data-theme="${is_auto_theme ? "dark" : attrs.theme}" ${brand_attr}>
 							${frappe.utils.icon("tick", "xs")}
 						</div>
 					</div>
@@ -128,7 +140,7 @@ frappe.ui.ThemeSwitcher = class ThemeSwitcher {
 		document.documentElement.setAttribute("data-theme-mode", this.current_theme);
 		frappe.show_alert(__("Theme Changed"), 3);
 
-		const theme_title = this.current_theme === "sky blue" ? "Sky Blue" : toTitle(this.current_theme);
+		const theme_title = toTitle(this.current_theme);
 		frappe.xcall("frappe.core.doctype.user.user.switch_theme", {
 			theme: theme_title,
 		});
@@ -151,6 +163,18 @@ frappe.ui.add_system_theme_switch_listener = () => {
 
 frappe.ui.dark_theme_media_query = window.matchMedia("(prefers-color-scheme: dark)");
 
+// Brand themes (e.g. "baron", "baron dark") render on top of the base light/dark
+// palettes: data-theme stays "light"/"dark" so existing dark-mode rules apply, and
+// data-brand switches on the brand tokens.
+frappe.ui.brand_themes = {
+	baron: { brand: "baron", theme: "light" },
+	"baron dark": { brand: "baron", theme: "dark" },
+};
+
+frappe.ui.get_theme_attributes = (theme_mode) => {
+	return frappe.ui.brand_themes[theme_mode] || { brand: null, theme: theme_mode };
+};
+
 frappe.ui.set_theme = (theme) => {
 	const root = document.documentElement;
 	let theme_mode = root.getAttribute("data-theme-mode");
@@ -159,7 +183,13 @@ frappe.ui.set_theme = (theme) => {
 			theme = frappe.ui.dark_theme_media_query.matches ? "dark" : "light";
 		}
 	}
-	root.setAttribute("data-theme", theme || theme_mode);
+	const attrs = frappe.ui.get_theme_attributes(theme || theme_mode);
+	root.setAttribute("data-theme", attrs.theme);
+	if (attrs.brand) {
+		root.setAttribute("data-brand", attrs.brand);
+	} else {
+		root.removeAttribute("data-brand");
+	}
 };
 
 frappe.ui.get_current_theme = () => {

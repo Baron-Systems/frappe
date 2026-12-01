@@ -1,0 +1,1085 @@
+// ============================================================================
+// Baron theme — "أنظمة البارون"
+// Royal navy + gold, navy-tinted neutrals, softer radii and layered shadows.
+//
+// Activated by <html data-brand="baron" data-theme="light|dark">.
+// data-theme stays "light"/"dark" so every existing [data-theme="dark"] rule in
+// Frappe keeps working; this file only re-tints tokens and refines components.
+// ============================================================================
+
+$baron-navy: #1e2a5a;
+$baron-gold: #c9a227;
+
+// ---------------------------------------------------------------------------
+// Light tokens
+// ---------------------------------------------------------------------------
+html[data-brand="baron"]:not([data-theme="dark"]),
+[data-brand="baron"][data-theme="light"] {
+	--font-stack: "IBM Plex Sans Arabic", "Cairo", "InterVariable", "Inter", -apple-system,
+		BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+
+	// brand
+	--baron-navy: #{$baron-navy};
+	--baron-gold: #{$baron-gold};
+	--baron-gold-text: #8a6b0e;
+	--baron-tint: rgba(30, 42, 90, 0.07);
+	--baron-glow-1: rgba(30, 42, 90, 0.16);
+	--baron-glow-2: rgba(201, 162, 39, 0.16);
+	--baron-glass: rgba(255, 255, 255, 0.72);
+	--baron-glass-border: rgba(255, 255, 255, 0.9);
+	--baron-tab-bar: #e8ecf5;
+	--baron-on-primary: #ffffff;
+
+	// navy-tinted gray scale
+	--gray-50: #f6f8fc;
+	--gray-100: #eef1f8;
+	--gray-200: #e1e5ef;
+	--gray-300: #cdd3e3;
+	--gray-400: #a6aeca;
+	--gray-500: #7c85a6;
+	--gray-600: #5e6683;
+	--gray-700: #444c6b;
+	--gray-800: #2b3354;
+	--gray-900: #131a33;
+
+	--primary: #{$baron-navy};
+	--primary-color: #{$baron-navy};
+	--brand-color: #{$baron-navy};
+	--btn-primary: #{$baron-navy};
+	--border-primary: #{$baron-navy};
+
+	--text-color: #131a33;
+	--heading-color: #131a33;
+	--text-neutral: #131a33;
+	--text-muted: #5e6683;
+	--text-light: #7c85a6;
+	--icon-stroke: #2b3354;
+
+	--bg-color: #f3f5fa;
+	--fg-color: #ffffff;
+	--card-bg: #ffffff;
+	--navbar-bg: #ffffff;
+	--modal-bg: #ffffff;
+	--popover-bg: #ffffff;
+	--toast-bg: #ffffff;
+	--subtle-accent: #f6f8fc;
+	--subtle-fg: #eef1f8;
+	--fg-hover-color: var(--baron-tint);
+	--control-bg: #f3f5fa;
+	--control-bg-on-gray: #e8ecf5;
+	--disabled-control-bg: #f6f8fc;
+	--awesomebar-focus-bg: #ffffff;
+	--awesomplete-hover-bg: var(--baron-tint);
+	--highlight-color: #f6f8fc;
+	--sidebar-select-color: var(--baron-tint);
+
+	--btn-default-bg: #eef1f8;
+	--btn-default-hover-bg: #e1e5ef;
+	--btn-ghost-hover-bg: var(--baron-tint);
+
+	--border-color: #dfe4ef;
+	--dark-border-color: #cdd3e3;
+	--table-border-color: #e6eaf3;
+	--btn-group-border-color: #cdd3e3;
+
+	--scrollbar-thumb-color: #c3cadd;
+	--scrollbar-track-color: transparent;
+	--progress-bar-bg: #{$baron-navy};
+	--date-active-bg: #{$baron-navy};
+	--date-active-text: #ffffff;
+	--checkbox-color: #{$baron-navy};
+	--checkbox-focus-shadow: 0 0 0 3px rgba(30, 42, 90, 0.18);
+	// fields (prototype: soft gray-blue fill, hairline border, navy focus ring)
+	--baron-field-bg: #f6f8fc;
+	--baron-field-border: #dfe4ef;
+	--baron-field-border-hover: #c3cadd;
+	--baron-field-focus-bg: #ffffff;
+	--baron-field-ring: 0 0 0 3px rgba(30, 42, 90, 0.1);
+	--baron-grid-head-bg: #f3f5fa;
+
+	// status colours (prototype: ok / warn / bad / neutral). Frappe's "orange"
+	// is used for "Not Saved" → gold, like the prototype's unsaved badge.
+	--bg-green: #e3f4ea;
+	--text-on-green: #1f7a4d;
+	--bg-yellow: #fdf1da;
+	--text-on-yellow: #9a6200;
+	--bg-orange: rgba(201, 162, 39, 0.14);
+	--text-on-orange: #8a6b0e;
+	--bg-red: #fbe6e8;
+	--text-on-red: #b42335;
+	--bg-gray: #eceff6;
+	--bg-grey: #eceff6;
+	--bg-light-gray: #eceff6;
+	--text-on-gray: #4f5875;
+	--text-on-grey: #4f5875;
+	--text-on-light-gray: #4f5875;
+	--bg-dark-gray: #dde2ee;
+	--bg-darkgrey: #dde2ee;
+	--text-on-dark-gray: #2b3354;
+	--text-on-darkgrey: #2b3354;
+	--bg-blue: rgba(30, 42, 90, 0.08);
+	--text-on-blue: #1e2a5a;
+	--bg-light-blue: #eef1f8;
+	--text-on-light-blue: #283873;
+	--bg-purple: #efeafb;
+	--text-on-purple: #5b3fa8;
+	--bg-cyan: #e1f3f6;
+	--text-on-cyan: #16707e;
+	--bg-pink: #fbe8f1;
+	--text-on-pink: #a3285f;
+	--highlight-shadow: 0 0 0 3px rgba(30, 42, 90, 0.12);
+
+	// espresso tokens (sidebar, new components)
+	--surface-white: #ffffff;
+	--surface-menu-bar: #ffffff;
+	--surface-modal: #ffffff;
+	--surface-gray-1: #f6f8fc;
+	--surface-gray-2: #eef1f8;
+	--surface-gray-3: #e8ecf5;
+	--surface-gray-4: #dfe4ef;
+	--outline-gray-1: #e6eaf3;
+	--outline-gray-2: #dfe4ef;
+	--outline-gray-3: #cdd3e3;
+	--outline-gray-modals: #e6eaf3;
+	--ink-gray-5: #7c85a6;
+	--ink-gray-6: #5e6683;
+	--ink-gray-7: #444c6b;
+	--ink-gray-8: #2b3354;
+	--ink-gray-9: #131a33;
+
+	// shape
+	--border-radius-sm: 8px;
+	--border-radius: 10px;
+	--border-radius-md: 12px;
+	--border-radius-lg: 16px;
+	--border-radius-xl: 20px;
+	--border-radius-2xl: 24px;
+
+	--shadow-xs: 0 1px 2px rgba(19, 26, 51, 0.06);
+	--shadow-sm: 0 1px 2px rgba(19, 26, 51, 0.06), 0 2px 8px -2px rgba(19, 26, 51, 0.08);
+	--shadow-base: 0 1px 2px rgba(19, 26, 51, 0.06), 0 8px 24px -8px rgba(19, 26, 51, 0.14);
+	--shadow-md: 0 2px 4px rgba(19, 26, 51, 0.06), 0 12px 32px -10px rgba(19, 26, 51, 0.2);
+	--shadow-lg: 0 2px 6px rgba(19, 26, 51, 0.08), 0 24px 60px -16px rgba(19, 26, 51, 0.3);
+	--shadow-xl: var(--shadow-lg);
+	--shadow-2xl: var(--shadow-lg);
+	--modal-shadow: var(--shadow-lg);
+	--card-shadow: none;
+
+	::selection {
+		color: #131a33;
+		background: rgba(201, 162, 39, 0.28);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Dark tokens ("البارون الليلي")
+// ---------------------------------------------------------------------------
+[data-brand="baron"][data-theme="dark"] {
+	--font-stack: "IBM Plex Sans Arabic", "Cairo", "InterVariable", "Inter", -apple-system,
+		BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+
+	--baron-navy: #{$baron-navy};
+	--baron-gold: #d9b43f;
+	--baron-gold-text: #e6c760;
+	--baron-tint: rgba(120, 140, 230, 0.1);
+	--baron-glow-1: rgba(82, 104, 200, 0.28);
+	--baron-glow-2: rgba(217, 180, 63, 0.12);
+	--baron-glass: rgba(23, 32, 69, 0.66);
+	--baron-glass-border: rgba(255, 255, 255, 0.08);
+	--baron-tab-bar: #070b1d;
+	--baron-on-primary: #ffffff;
+
+	--gray-50: #e7eaf6;
+	--gray-100: #d3d8ec;
+	--gray-200: #b8bfdb;
+	--gray-300: #98a1c4;
+	--gray-400: #7a84ab;
+	--gray-500: #5c6690;
+	--gray-600: #3b4675;
+	--gray-700: #243063;
+	--gray-800: #172045;
+	--gray-900: #0e1430;
+
+	--primary: #5268c8;
+	--primary-color: #5268c8;
+	--brand-color: #5268c8;
+	--btn-primary: #5268c8;
+	--border-primary: #5268c8;
+
+	--text-color: #e7eaf6;
+	--heading-color: #e7eaf6;
+	--text-neutral: #e7eaf6;
+	--text-muted: #98a1c4;
+	--text-light: #b8bfdb;
+	--icon-stroke: #b8bfdb;
+
+	--bg-color: #0a0f26;
+	--fg-color: #121a3a;
+	--card-bg: #121a3a;
+	--navbar-bg: #121a3a;
+	--modal-bg: #121a3a;
+	--popover-bg: #172045;
+	--toast-bg: #172045;
+	--subtle-accent: #172045;
+	--subtle-fg: #1d2752;
+	--fg-hover-color: var(--baron-tint);
+	--control-bg: #172045;
+	--control-bg-on-gray: #1d2752;
+	--disabled-control-bg: #141c3e;
+	--awesomebar-focus-bg: #172045;
+	--awesomplete-hover-bg: var(--baron-tint);
+	--highlight-color: #1d2752;
+	--sidebar-select-color: var(--baron-tint);
+
+	--btn-default-bg: #1d2752;
+	--btn-default-hover-bg: #243063;
+	--btn-ghost-hover-bg: var(--baron-tint);
+
+	--border-color: #243063;
+	--dark-border-color: #2e3b75;
+	--table-border-color: #243063;
+	--btn-group-border-color: #2e3b75;
+
+	--scrollbar-thumb-color: #2e3b75;
+	--scrollbar-track-color: transparent;
+	--progress-bar-bg: #5268c8;
+	--date-active-bg: #5268c8;
+	--date-active-text: #ffffff;
+	--checkbox-color: #5268c8;
+	--checkbox-focus-shadow: 0 0 0 3px rgba(82, 104, 200, 0.3);
+	--baron-field-bg: #172045;
+	--baron-field-border: #2a376e;
+	--baron-field-border-hover: #3a4888;
+	--baron-field-focus-bg: #121a3a;
+	--baron-field-ring: 0 0 0 3px rgba(82, 104, 200, 0.28);
+	--baron-grid-head-bg: #172045;
+
+	--bg-green: rgba(95, 211, 154, 0.12);
+	--text-on-green: #5fd39a;
+	--bg-yellow: rgba(242, 185, 90, 0.12);
+	--text-on-yellow: #f2b95a;
+	--bg-orange: rgba(217, 180, 63, 0.14);
+	--text-on-orange: #e6c760;
+	--bg-red: rgba(255, 133, 147, 0.12);
+	--text-on-red: #ff8593;
+	--bg-gray: rgba(167, 176, 210, 0.1);
+	--bg-grey: rgba(167, 176, 210, 0.1);
+	--bg-light-gray: rgba(167, 176, 210, 0.1);
+	--text-on-gray: #a7b0d2;
+	--text-on-grey: #a7b0d2;
+	--text-on-light-gray: #a7b0d2;
+	--bg-dark-gray: rgba(167, 176, 210, 0.16);
+	--bg-darkgrey: rgba(167, 176, 210, 0.16);
+	--text-on-dark-gray: #c9cfe6;
+	--text-on-darkgrey: #c9cfe6;
+	--bg-blue: rgba(120, 140, 230, 0.14);
+	--text-on-blue: #aebbf2;
+	--bg-light-blue: rgba(120, 140, 230, 0.1);
+	--text-on-light-blue: #aebbf2;
+	--bg-purple: rgba(170, 140, 240, 0.14);
+	--text-on-purple: #c5b3f5;
+	--bg-cyan: rgba(90, 200, 220, 0.12);
+	--text-on-cyan: #7fd6e6;
+	--bg-pink: rgba(240, 130, 180, 0.12);
+	--text-on-pink: #f2a3c6;
+	--highlight-shadow: 0 0 0 3px rgba(82, 104, 200, 0.25);
+
+	--surface-white: #121a3a;
+	--surface-menu-bar: #0e1430;
+	--surface-modal: #121a3a;
+	--surface-cards: #121a3a;
+	--surface-selected: #243063;
+	--surface-gray-1: #141c3e;
+	--surface-gray-2: #172045;
+	--surface-gray-3: #1d2752;
+	--surface-gray-4: #243063;
+	--outline-white: #121a3a;
+	--outline-gray-1: #1d2752;
+	--outline-gray-2: #243063;
+	--outline-gray-3: #2e3b75;
+	--outline-gray-modals: #243063;
+	--ink-gray-5: #7a84ab;
+	--ink-gray-6: #98a1c4;
+	--ink-gray-7: #b8bfdb;
+	--ink-gray-8: #d3d8ec;
+	--ink-gray-9: #e7eaf6;
+
+	--border-radius-sm: 8px;
+	--border-radius: 10px;
+	--border-radius-md: 12px;
+	--border-radius-lg: 16px;
+	--border-radius-xl: 20px;
+	--border-radius-2xl: 24px;
+
+	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+	--shadow-base: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+	--shadow-md: 0 2px 4px rgba(0, 0, 0, 0.3), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
+	--shadow-lg: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 60px -16px rgba(0, 0, 0, 0.7);
+	--shadow-xl: var(--shadow-lg);
+	--shadow-2xl: var(--shadow-lg);
+	--modal-shadow: var(--shadow-lg);
+	--card-shadow: none;
+
+	::selection {
+		color: #e7eaf6;
+		background: rgba(217, 180, 63, 0.3);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Components
+// ---------------------------------------------------------------------------
+[data-brand="baron"] {
+	body {
+		font-family: var(--font-stack);
+		background-color: var(--bg-color);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--baron-gold);
+		outline-offset: 2px;
+	}
+
+	// navbar
+	.navbar {
+		background: var(--navbar-bg);
+		border-bottom: 1px solid var(--border-color);
+		box-shadow: none;
+	}
+	.search-bar .awesomplete input,
+	.search-bar input {
+		border-radius: 12px;
+		border: 1px solid var(--border-color);
+		background-color: var(--subtle-accent);
+	}
+	.search-bar input:focus {
+		border-color: var(--primary);
+		box-shadow: 0 0 0 3px var(--baron-tint);
+	}
+
+	// buttons
+	.btn {
+		border-radius: var(--border-radius);
+		font-weight: 500;
+		transition:
+			background-color 0.15s,
+			box-shadow 0.15s,
+			border-color 0.15s;
+	}
+	.btn.btn-primary {
+		color: var(--baron-on-primary);
+		--icon-stroke: var(--baron-on-primary);
+		box-shadow: 0 1px 2px rgba(19, 26, 51, 0.12);
+		&:hover {
+			filter: brightness(1.12);
+		}
+		&:active {
+			color: var(--baron-on-primary) !important;
+			background-color: var(--btn-primary) !important;
+			filter: brightness(0.95);
+		}
+	}
+	.btn.btn-default,
+	.btn.btn-secondary {
+		border: 1px solid var(--border-color);
+		background-color: var(--fg-color);
+		box-shadow: none;
+		&:hover {
+			background-color: var(--subtle-accent);
+		}
+	}
+
+	// form controls — beats Frappe's global light-blue field rule in
+	// common/controls.scss (which uses !important), hence !important here too
+	.form-control,
+	.frappe-control input:not([type="checkbox"]):not([type="radio"]),
+	.frappe-control select,
+	.frappe-control textarea,
+	.frappe-control .form-control,
+	.frappe-control textarea.form-control,
+	.frappe-control select.form-control,
+	input.form-control,
+	textarea.form-control,
+	select.form-control {
+		border: 1px solid var(--baron-field-border) !important;
+		border-radius: 10px !important;
+		background-color: var(--baron-field-bg) !important;
+		box-shadow: none !important;
+		color: var(--text-color);
+		transition:
+			border-color 0.15s,
+			box-shadow 0.15s,
+			background-color 0.15s;
+		&:hover {
+			border-color: var(--baron-field-border-hover) !important;
+		}
+		&:focus,
+		&:focus-within {
+			border-color: var(--primary) !important;
+			background-color: var(--baron-field-focus-bg) !important;
+			box-shadow: var(--baron-field-ring) !important;
+			outline: none;
+		}
+		&::placeholder {
+			color: var(--text-light);
+		}
+	}
+	.form-control:disabled,
+	.form-control[readonly],
+	.frappe-control input:disabled,
+	.frappe-control input[readonly],
+	.frappe-control textarea[readonly] {
+		background-color: var(--disabled-control-bg) !important;
+		border-style: dashed !important;
+	}
+	// inputs inside an inner wrapper (link / select / date) — no double frame
+	.frappe-control .awesomplete .form-control,
+	.frappe-control .select-icon {
+		background-clip: padding-box;
+	}
+	// checkboxes / radios: hairline frame, navy when checked
+	.frappe-control input[type="checkbox"],
+	.frappe-control input[type="radio"] {
+		border: 1px solid var(--baron-field-border-hover) !important;
+		background-color: var(--fg-color) !important;
+		box-shadow: none !important;
+		&:checked {
+			border-color: var(--primary) !important;
+			background-color: var(--primary) !important;
+		}
+		&:focus-visible {
+			box-shadow: var(--baron-field-ring) !important;
+		}
+	}
+	.frappe-control .control-label,
+	.frappe-control label {
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+	.frappe-control .control-label.reqd:after {
+		color: var(--baron-gold);
+	}
+
+	// child tables (grid): header bar like the prototype tables
+	.form-grid {
+		border-color: var(--border-color);
+		border-radius: 12px;
+	}
+	.form-grid .grid-heading-row {
+		color: var(--text-muted);
+		font-weight: 500;
+		border-bottom-color: var(--border-color);
+		.grid-row,
+		.grid-row .row-check,
+		.grid-row .row-index,
+		.grid-static-col {
+			background-color: var(--baron-grid-head-bg);
+		}
+	}
+	.form-grid .grid-row:hover .data-row {
+		background-color: var(--baron-tint);
+	}
+	.form-grid .grid-body .grid-row .form-control,
+	.form-grid .grid-body .grid-row input:not([type="checkbox"]) {
+		border-radius: 8px !important;
+	}
+	.grid-footer .grid-add-row,
+	.grid-footer .btn {
+		border-radius: 8px;
+	}
+
+	// section titles: small navy heading with a gold tick
+	.form-section .section-head {
+		color: var(--text-color);
+		font-weight: 600;
+	}
+	.form-section .section-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		&::before {
+			content: "";
+			width: 3px;
+			height: 14px;
+			border-radius: 2px;
+			background: var(--baron-gold);
+			flex: none;
+		}
+		.collapse-indicator {
+			margin-inline-start: auto;
+		}
+	}
+
+	// cards / surfaces
+	.frappe-card,
+	.layout-main-section.frappe-card,
+	.widget,
+	.form-dashboard-section,
+	.report-wrapper {
+		border-radius: var(--border-radius-lg);
+		border: 1px solid var(--border-color);
+		box-shadow: none;
+	}
+
+	// form tabs — gold underline like the prototype's active tab
+	.form-tabs-list .form-tabs .nav-item .nav-link.active {
+		font-weight: 600;
+		color: var(--heading-color);
+		border-bottom: 2px solid var(--baron-gold);
+		padding-bottom: 8px;
+	}
+
+	// list view
+	.list-row-head {
+		background-color: var(--subtle-accent);
+		border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+	}
+	.list-row-container:hover .list-row,
+	.list-row:hover {
+		background-color: var(--baron-tint);
+	}
+
+	// status pills
+	.indicator-pill,
+	.indicator-pill-right,
+	.indicator-pill-round {
+		border-radius: 999px;
+		font-weight: 500;
+	}
+
+	// sidebar
+	.body-sidebar {
+		background: var(--surface-menu-bar);
+		border-color: var(--border-color);
+	}
+	.standard-sidebar-item {
+		position: relative;
+		border-radius: 10px;
+		margin-block: 1px;
+		.sidebar-item-icon {
+			color: var(--text-muted);
+		}
+		&:hover {
+			background-color: var(--baron-tint);
+		}
+		&.active-sidebar {
+			background-color: var(--baron-tint);
+			.item-anchor,
+			.sidebar-item-label {
+				color: var(--heading-color);
+				font-weight: 600;
+			}
+			.sidebar-item-icon {
+				color: var(--primary);
+			}
+			// gold marker on the inner edge of the active item
+			&::before {
+				content: "";
+				position: absolute;
+				inset-inline-start: -6px;
+				top: 6px;
+				bottom: 6px;
+				width: 3px;
+				border-radius: 3px;
+				background: var(--baron-gold);
+			}
+		}
+	}
+
+	// overlays
+	.modal-content {
+		border-radius: var(--border-radius-xl);
+		border: 1px solid var(--border-color);
+		box-shadow: var(--shadow-lg);
+	}
+	.dropdown-menu {
+		border-radius: var(--border-radius-md);
+		border: 1px solid var(--border-color);
+		box-shadow: var(--shadow-md);
+		padding: 6px;
+		.dropdown-item {
+			border-radius: 8px;
+		}
+	}
+	.awesomplete > ul {
+		border-radius: var(--border-radius-md);
+		box-shadow: var(--shadow-md);
+	}
+
+	// status pills: medium weight, a little more air (colours come from the
+	// --bg-* / --text-on-* tokens above)
+	.indicator-pill,
+	.indicator-pill-right {
+		height: 24px;
+		padding: 0 10px;
+		font-size: 12px;
+		font-weight: 500;
+	}
+
+	// ------------------------------------------------------------------------
+	// Page head (title + action buttons)
+	// ------------------------------------------------------------------------
+	.page-head {
+		.title-text,
+		.page-title .title-text {
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+	}
+	.page-head .btn,
+	.page-actions .btn,
+	.page-form .btn,
+	.standard-actions .btn {
+		border-radius: 10px;
+	}
+	.page-head .btn-default,
+	.page-head .btn-secondary,
+	.page-actions .btn-default,
+	.page-actions .btn-secondary {
+		background-color: var(--fg-color);
+		border: 1px solid var(--border-color);
+		box-shadow: none;
+		color: var(--text-color);
+		&:hover {
+			background-color: var(--subtle-accent);
+			border-color: var(--baron-field-border-hover);
+		}
+	}
+	.page-head .btn-primary,
+	.page-actions .btn-primary {
+		box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--primary) 70%, transparent);
+	}
+
+	// ------------------------------------------------------------------------
+	// List view: filter chips, card table, sidebar
+	// ------------------------------------------------------------------------
+	.page-form {
+		background-color: transparent;
+		border-bottom: 1px solid var(--border-color);
+		gap: 8px;
+	}
+	.filter-selector .btn,
+	.sort-selector .btn,
+	.filter-button,
+	.sort-selector .btn-group .btn {
+		height: 30px;
+		border-radius: 999px !important;
+		border: 1px solid var(--border-color);
+		background-color: var(--fg-color);
+		color: var(--text-muted);
+		font-size: 12.5px;
+		box-shadow: none;
+		&:hover {
+			color: var(--text-color);
+			border-color: var(--baron-field-border-hover);
+		}
+	}
+	.filter-button.btn-primary-light {
+		background-color: var(--baron-tint);
+		color: var(--text-color);
+		border-color: color-mix(in srgb, var(--primary) 40%, var(--border-color));
+	}
+	.frappe-list {
+		.result {
+			border-radius: 16px;
+		}
+	}
+	.layout-main-section.frappe-card:has(.frappe-list) {
+		border: 1px solid var(--border-color);
+		border-radius: 16px;
+		overflow: hidden;
+	}
+	.list-row-head {
+		color: var(--text-muted);
+		font-size: 12.5px;
+		font-weight: 500;
+		border-bottom: 1px solid var(--border-color);
+	}
+	.list-row-container {
+		border-bottom-color: var(--border-color);
+	}
+	.list-subject a,
+	.list-subject .bold a {
+		color: var(--text-color);
+		font-weight: 500;
+	}
+	.list-sidebar,
+	.list-sidebar-wrapper {
+		.sidebar-label,
+		.list-sidebar-label {
+			color: var(--text-muted);
+			font-weight: 500;
+		}
+		.dropdown-toggle,
+		.list-link .btn {
+			border-radius: 10px;
+		}
+	}
+	.footnote-area .btn,
+	.list-paging-area .btn {
+		border-radius: 999px;
+	}
+
+	// ------------------------------------------------------------------------
+	// Comments & activity timeline
+	// ------------------------------------------------------------------------
+	.new-timeline {
+		&::before {
+			border-color: var(--border-color);
+			background-color: var(--border-color);
+		}
+		.timeline-dot {
+			background-color: var(--fg-color);
+			border-color: var(--baron-field-border-hover);
+		}
+		.timeline-badge {
+			background-color: var(--baron-tint);
+			color: var(--primary);
+			border: 1px solid var(--border-color);
+		}
+		.timeline-content.frappe-card,
+		.timeline-message-box {
+			border: 1px solid var(--border-color);
+			border-radius: 14px;
+			box-shadow: none;
+		}
+	}
+	.comment-box .comment-input-header,
+	.comment-box .ql-container,
+	.comment-input-wrapper .ql-container,
+	.comment-input-container .frappe-control .ql-editor {
+		border-radius: 12px;
+	}
+	.comment-box .ql-container,
+	.comment-input-wrapper .ql-container {
+		border: 1px solid var(--baron-field-border) !important;
+		background-color: var(--baron-field-bg);
+		&:focus-within {
+			border-color: var(--primary) !important;
+			box-shadow: var(--baron-field-ring);
+			background-color: var(--baron-field-focus-bg);
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Toasts ("Saved") and dialogs
+	// ------------------------------------------------------------------------
+	.desk-alert {
+		border: 1px solid var(--border-color);
+		// gold edge on the reading side (right in Arabic, left in English)
+		border-inline-start: 3px solid var(--baron-gold);
+		border-radius: 14px;
+		box-shadow: var(--shadow-lg);
+		overflow: hidden;
+	}
+	.modal-header {
+		border-bottom: 1px solid var(--border-color);
+		.modal-title {
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+	}
+	.modal-footer {
+		border-top: 1px solid var(--border-color);
+		background-color: var(--subtle-accent);
+		border-radius: 0 0 var(--border-radius-xl) var(--border-radius-xl);
+	}
+	.modal-content .btn {
+		border-radius: 10px;
+	}
+	.msgprint-dialog .modal-body,
+	.frappe-dialog .modal-body {
+		color: var(--text-color);
+	}
+
+	// numbers line up in tables
+	.list-row .level-right,
+	.grid-static-col[data-fieldtype="Currency"],
+	.grid-static-col[data-fieldtype="Float"],
+	.dt-cell__content {
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			transition: none !important;
+		}
+	}
+}
+
+// Theme picker preview cards
+.theme-grid [data-brand="baron"] .background {
+	background:
+		radial-gradient(120px 60px at 90% 0%, var(--baron-glow-1), transparent 70%),
+		radial-gradient(120px 60px at 0% 100%, var(--baron-glow-2), transparent 70%),
+		var(--bg-color);
+}
+
+// ============================================================================
+// Remaining surfaces: reports, charts, kanban, calendar, gantt, workspaces,
+// form builder, date picker
+// ============================================================================
+[data-brand="baron"] {
+	// ------------------------------------------------------------------------
+	// Reports (frappe datatable)
+	// ------------------------------------------------------------------------
+	.datatable {
+		--dt-primary-color: var(--primary);
+		--dt-border-color: var(--border-color);
+		--dt-header-cell-bg: var(--baron-grid-head-bg);
+		--dt-light-bg: var(--baron-tint);
+		--dt-selection-highlight-color: var(--baron-tint);
+		--dt-orange: var(--baron-gold);
+		border: 1px solid var(--border-color);
+		border-radius: 14px;
+		overflow: hidden;
+		.dt-header .dt-row-header,
+		.dt-header .dt-cell--header .dt-cell__content {
+			background-color: var(--baron-grid-head-bg);
+			color: var(--text-muted);
+			font-weight: 500;
+			font-size: 12.5px;
+		}
+		.dt-row:not(.dt-row-header):hover .dt-cell {
+			background-color: var(--baron-tint);
+		}
+		.dt-cell--focus .dt-cell__content {
+			border-color: var(--primary);
+		}
+		.dt-filter {
+			border-radius: 8px;
+			border: 1px solid var(--baron-field-border);
+			background-color: var(--baron-field-bg);
+		}
+		// cells edit in place — no field frames inside the table
+		.frappe-control input:not([type="checkbox"]):not([type="radio"]),
+		.frappe-control select,
+		.frappe-control textarea,
+		.form-control {
+			border: none !important;
+			border-radius: 0 !important;
+			background-color: transparent !important;
+			box-shadow: none !important;
+		}
+	}
+	.report-wrapper,
+	.query-report .page-form {
+		border-radius: 16px;
+	}
+	.report-summary {
+		border-radius: 16px;
+		border: 1px solid var(--border-color);
+		.summary-value {
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Charts (colours come from frappe.Chart in ui/chart.js)
+	// ------------------------------------------------------------------------
+	.frappe-chart {
+		.chart-legend .legend-dataset-text,
+		.x.axis text,
+		.y.axis text {
+			fill: var(--text-muted);
+		}
+		.line-horizontal,
+		.line-vertical {
+			stroke: var(--border-color);
+		}
+	}
+	.graph-svg-tip {
+		border-radius: 10px;
+		background: var(--heading-color);
+	}
+
+	// ------------------------------------------------------------------------
+	// Kanban
+	// ------------------------------------------------------------------------
+	.kanban {
+		.kanban-column {
+			background-color: var(--subtle-accent);
+			border: 1px solid var(--border-color);
+			border-radius: 16px;
+		}
+		.kanban-column-title,
+		.kanban-title-area {
+			font-weight: 600;
+			color: var(--heading-color);
+		}
+		.kanban-card {
+			border-radius: 12px !important;
+			border-color: var(--border-color) !important;
+			transition:
+				border-color 0.15s,
+				box-shadow 0.15s;
+			&:hover {
+				border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color)) !important;
+				box-shadow: var(--shadow-sm);
+			}
+		}
+		.add-card {
+			border-radius: 12px;
+			border: 1px dashed var(--baron-field-border-hover);
+			background-color: transparent;
+			&:hover {
+				color: var(--text-color);
+				border-color: var(--primary);
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Calendar (FullCalendar)
+	// ------------------------------------------------------------------------
+	.fc {
+		--fc-border-color: var(--border-color);
+		--fc-today-bg-color: color-mix(in srgb, var(--baron-gold) 10%, transparent);
+		--fc-event-bg-color: var(--primary);
+		--fc-event-border-color: var(--primary);
+		--fc-event-text-color: #fff;
+		--fc-button-bg-color: var(--fg-color);
+		--fc-button-border-color: var(--border-color);
+		--fc-button-text-color: var(--text-color);
+		--fc-button-hover-bg-color: var(--subtle-accent);
+		--fc-button-hover-border-color: var(--baron-field-border-hover);
+		--fc-button-active-bg-color: var(--baron-tint);
+		--fc-button-active-border-color: var(--primary);
+		--fc-neutral-bg-color: var(--subtle-accent);
+		--fc-page-bg-color: var(--fg-color);
+		.fc-button {
+			border-radius: 10px;
+			box-shadow: none !important;
+		}
+		.fc-toolbar-title {
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+		.fc-event {
+			border-radius: 6px;
+		}
+		.fc-day-today .fc-daygrid-day-number {
+			color: var(--baron-gold);
+			font-weight: 700;
+		}
+	}
+	th.fc-col-header-cell {
+		color: var(--text-muted);
+		font-weight: 500;
+	}
+
+	// ------------------------------------------------------------------------
+	// Gantt
+	// ------------------------------------------------------------------------
+	.gantt {
+		.bar {
+			fill: color-mix(in srgb, var(--primary) 22%, var(--fg-color));
+		}
+		.bar-progress {
+			fill: var(--primary);
+		}
+		.bar-wrapper:hover .bar,
+		.bar-wrapper.active .bar {
+			fill: color-mix(in srgb, var(--primary) 32%, var(--fg-color));
+		}
+		.today-highlight {
+			fill: color-mix(in srgb, var(--baron-gold) 14%, transparent);
+		}
+		.grid-header {
+			fill: var(--baron-grid-head-bg);
+		}
+		.row-line,
+		.tick {
+			stroke: var(--border-color);
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Workspace pages and their widgets
+	// ------------------------------------------------------------------------
+	.widget {
+		border-radius: 16px;
+		border: 1px solid var(--border-color);
+		box-shadow: none;
+		.widget-title {
+			font-weight: 600;
+			color: var(--heading-color);
+		}
+		&.shortcut-widget-box:hover,
+		&.links-widget-box .link-item:hover {
+			background-color: var(--baron-tint);
+		}
+		&.shortcut-widget-box:hover {
+			border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color));
+		}
+		&.number-widget-box .widget-content .number {
+			font-weight: 700;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+	.links-widget-box .link-item {
+		border-radius: 8px;
+	}
+
+	// ------------------------------------------------------------------------
+	// Form builder (DocType / Customize Form) — beats the Vue scoped styles
+	// ------------------------------------------------------------------------
+	.form-builder-container {
+		.form-section-container {
+			border-color: var(--border-color);
+		}
+		.column {
+			background-color: var(--subtle-accent);
+			border: 1px dashed var(--baron-field-border-hover);
+			border-radius: 12px;
+			&.hovered,
+			&.selected {
+				border-style: solid;
+				border-color: var(--primary);
+			}
+		}
+		.field {
+			background-color: var(--fg-color);
+			border: 1px solid var(--border-color);
+			border-radius: 10px;
+			&:hover,
+			&.selected {
+				border-color: var(--primary);
+				box-shadow: var(--baron-field-ring);
+			}
+		}
+		.section-label {
+			font-weight: 600;
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Date picker
+	// ------------------------------------------------------------------------
+	--date-range-bg: color-mix(in srgb, var(--primary) 10%, transparent);
+	.datepicker {
+		border: 1px solid var(--border-color);
+		border-radius: 14px;
+		box-shadow: var(--shadow-lg);
+		overflow: hidden;
+		.datepicker--cell {
+			border-radius: 8px;
+		}
+		.datepicker--cell.-current- {
+			color: var(--baron-gold);
+			font-weight: 700;
+		}
+		.datepicker--cell.-focus- {
+			background: var(--baron-tint);
+		}
+		.datepicker--nav-title i {
+			color: var(--baron-gold);
+		}
+		.datepicker--day-name {
+			color: var(--text-muted);
+		}
+	}
+}

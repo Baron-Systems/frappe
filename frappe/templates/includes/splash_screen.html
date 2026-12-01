@@ -1,4 +1,67 @@
-<div class="centered splash">
-	<img src="{{ splash_image or "/assets/frappe/images/frappe-framework-logo.svg" }}"
-		style="width: auto; max-width: 200px;">
+<div class="centered splash baron-splash">
+	<style>
+		/* Baron loading screen — inline so it is styled before the desk CSS loads */
+		.baron-splash {
+			position: fixed;
+			inset: 0;
+			z-index: 2000;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 22px;
+			transform: none;
+			background:
+				radial-gradient(900px 520px at 90% -8%, rgba(30, 42, 90, 0.16), transparent 62%),
+				radial-gradient(800px 460px at 0% 105%, rgba(201, 162, 39, 0.16), transparent 60%),
+				#f3f5fa;
+		}
+		html[data-theme="dark"] .baron-splash {
+			background:
+				radial-gradient(900px 520px at 90% -8%, rgba(82, 104, 200, 0.28), transparent 62%),
+				radial-gradient(800px 460px at 0% 105%, rgba(217, 180, 63, 0.12), transparent 60%),
+				#0a0f26;
+		}
+		.baron-splash img {
+			width: 96px;
+			height: 96px;
+			object-fit: contain;
+			filter: drop-shadow(0 10px 18px rgba(19, 26, 51, 0.25));
+			animation: baron-splash-pulse 1.6s ease-in-out infinite;
+		}
+		html[data-theme="dark"] .baron-splash img {
+			padding: 12px;
+			background: #ffffff;
+			border-radius: 24px;
+		}
+		.baron-splash-bar {
+			width: 120px;
+			height: 3px;
+			border-radius: 3px;
+			overflow: hidden;
+			background: rgba(30, 42, 90, 0.12);
+		}
+		.baron-splash-bar::after {
+			content: "";
+			display: block;
+			width: 40%;
+			height: 100%;
+			border-radius: inherit;
+			background: #c9a227;
+			animation: baron-splash-slide 1.1s ease-in-out infinite;
+		}
+		@keyframes baron-splash-pulse {
+			50% { transform: scale(1.05); }
+		}
+		@keyframes baron-splash-slide {
+			from { transform: translateX(-110%); }
+			to { transform: translateX(260%); }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.baron-splash img,
+			.baron-splash-bar::after { animation: none; }
+		}
+	</style>
+	<img src="{{ splash_image or "/assets/frappe/images/baron-logo.svg" }}" alt="">
+	<div class="baron-splash-bar" aria-hidden="true"></div>
 </div>

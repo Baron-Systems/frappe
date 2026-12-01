@@ -637,7 +637,8 @@
    "fieldname": "desk_theme",
    "fieldtype": "Select",
    "label": "Desk Theme",
-   "options": "Light\nDark\nSky Blue\nAutomatic"
+   "default": "Baron",
+   "options": "Baron\nBaron Dark\nLight\nDark\nSky Blue\nAutomatic"
   },
   {
    "fieldname": "module_profile",

@@ -1,0 +1,1133 @@
+// ============================================================================
+// Baron UI — tabs bar, bottom dock, apps launcher, home screen.
+// Elements are always mounted (see frappe/ui/baron/*.js) and only shown under
+// html[data-brand="baron"].
+// ============================================================================
+
+.baron-drawer-backdrop,
+.baron-tabs,
+.baron-dock,
+.baron-dock-hotzone,
+.baron-launcher-overlay,
+.baron-home,
+.baron-home-board {
+	display: none !important;
+}
+
+html[data-brand="baron"] {
+	--baron-tabs-h: 42px;
+	--baron-topbar-h: 0px; // the separate top bar was removed
+	--baron-top: calc(var(--baron-topbar-h) + var(--baron-tabs-h));
+	--baron-dock-space: 104px;
+
+	// ------------------------------------------------------------------------
+	// Tabs bar
+	// ------------------------------------------------------------------------
+	body.baron-tabs-on .baron-tabs {
+		display: flex !important;
+	}
+	.baron-tabs {
+		position: sticky;
+		top: var(--baron-topbar-h, 0px);
+		z-index: 1021;
+		height: var(--baron-tabs-h);
+		align-items: flex-end;
+		gap: 2px;
+		padding: 6px 12px 0;
+		background: var(--baron-tab-bar);
+		border-bottom: 1px solid var(--border-color);
+	}
+	.baron-tabs-list {
+		display: flex;
+		align-items: flex-end;
+		gap: 2px;
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+	.baron-tab {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex: none;
+		height: 35px;
+		max-width: 220px;
+		min-width: 0;
+		padding: 0 8px 0 10px;
+		border-radius: 10px 10px 0 0;
+		color: var(--text-muted);
+		font-size: 13px;
+		text-decoration: none;
+		user-select: none;
+		&:hover {
+			color: var(--text-color);
+			text-decoration: none;
+			background: color-mix(in srgb, var(--fg-color) 55%, transparent);
+		}
+		&.active {
+			color: var(--text-color);
+			background: var(--fg-color);
+			box-shadow:
+				0 -1px 0 var(--border-color),
+				1px 0 0 var(--border-color),
+				-1px 0 0 var(--border-color);
+			&::after {
+				content: "";
+				position: absolute;
+				inset-inline: 10px;
+				top: 0;
+				height: 2px;
+				border-radius: 0 0 2px 2px;
+				background: var(--baron-gold);
+			}
+		}
+		&.drag-over {
+			box-shadow: inset 3px 0 0 var(--baron-gold);
+		}
+	}
+	.baron-tab-home {
+		padding: 0 12px;
+		.icon {
+			width: 17px;
+			height: 17px;
+		}
+	}
+	.baron-tab-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.baron-tab-icon {
+		width: 20px;
+		height: 20px;
+		border-radius: 6px;
+		flex: none;
+	}
+	.baron-tab-letter {
+		display: grid;
+		place-items: center;
+		background: var(--primary);
+		color: #fff;
+		font-size: 11px;
+		font-weight: 600;
+	}
+	.baron-tab-close {
+		display: grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 6px;
+		flex: none;
+		color: var(--text-muted);
+		cursor: pointer;
+		.icon {
+			width: 12px;
+			height: 12px;
+		}
+		&:hover {
+			background: var(--baron-tint);
+			color: var(--text-color);
+		}
+	}
+	.baron-tab-dot {
+		display: none;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--baron-gold);
+	}
+	.baron-tab.dirty:not(:hover) .baron-tab-close {
+		.icon {
+			display: none;
+		}
+		.baron-tab-dot {
+			display: block;
+		}
+	}
+	.baron-tab-new {
+		display: grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		margin: 0 4px 3px;
+		flex: none;
+		border-radius: 8px;
+		color: var(--text-muted);
+		&:hover {
+			background: var(--baron-tint);
+			color: var(--text-color);
+		}
+	}
+
+	// keep sticky page headers below the tabs bar
+	// Sticky stack inside .main-section: top bar → tabs bar → page head → form tabs.
+	// --baron-top is the height of our bars; Frappe's own offsets are added to it.
+	body.baron-tabs-on {
+		.page-head {
+			top: var(--baron-top);
+		}
+		.form-tabs-sticky-up,
+		.form-tabs-sticky-down {
+			top: calc(var(--baron-top) + var(--navbar-height));
+		}
+		.form-tabs-sticky-down.show-navbar {
+			top: calc(var(--baron-top) + var(--navbar-height) + var(--page-head-height) - 1px);
+		}
+		.form-tab-content {
+			scroll-margin-top: calc(var(--baron-top) + var(--navbar-height) + 52px);
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Tiles (shared by dock, launcher, tabs)
+	// ------------------------------------------------------------------------
+	.baron-tile {
+		--tile: 54px;
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: var(--tile);
+		height: var(--tile);
+		border-radius: 28%;
+		overflow: hidden;
+		flex: none;
+		transform-origin: bottom center;
+		transition:
+			transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+			width 0.2s,
+			height 0.2s;
+		> img,
+		> .icon-container {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			border-radius: inherit;
+			margin: 0;
+		}
+		> .icon-container {
+			display: grid;
+			place-items: center;
+			.icon {
+				width: 50%;
+				height: 50%;
+			}
+		}
+	}
+	.baron-tab-icon.baron-tile {
+		--tile: 20px;
+		border-radius: 6px;
+	}
+	.baron-tile-all {
+		background: var(--subtle-accent);
+		border: 1px solid var(--border-color);
+		color: var(--text-color);
+		.icon {
+			width: 46%;
+			height: 46%;
+		}
+	}
+	.baron-folder {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8%;
+		width: 100%;
+		height: 100%;
+		padding: 14%;
+		background: var(--baron-glass);
+		border: 1px solid var(--border-color);
+		border-radius: inherit;
+	}
+	.baron-folder-mini {
+		display: block;
+		border-radius: 26%;
+		overflow: hidden;
+		> img,
+		> .icon-container {
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			.icon {
+				display: none;
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Dock
+	// ------------------------------------------------------------------------
+	.baron-dock {
+		display: flex !important;
+		position: fixed;
+		left: 50%;
+		bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+		z-index: 1030;
+		transform: translateX(-50%);
+		align-items: flex-end;
+		gap: 6px;
+		max-width: calc(100vw - 32px);
+		padding: 8px 10px;
+		border-radius: 24px;
+		background: var(--baron-glass);
+		border: 1px solid var(--baron-glass-border);
+		backdrop-filter: blur(22px) saturate(1.5);
+		-webkit-backdrop-filter: blur(22px) saturate(1.5);
+		box-shadow: var(--shadow-lg);
+		transition:
+			transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+			opacity 0.2s,
+			padding 0.2s;
+
+		&.compact {
+			gap: 4px;
+			padding: 6px 8px;
+			border-radius: 18px;
+			.baron-tile {
+				--tile: 38px;
+			}
+		}
+		&.is-hidden {
+			transform: translate(-50%, calc(100% + 28px));
+			opacity: 0;
+			pointer-events: none;
+		}
+	}
+	.baron-dock-item {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-decoration: none !important;
+		color: var(--text-color);
+		&:hover .baron-tile {
+			transform: translateY(-8px) scale(1.22);
+		}
+		&:hover + .baron-dock-item .baron-tile,
+		&:has(+ .baron-dock-item:hover) .baron-tile {
+			transform: translateY(-3px) scale(1.08);
+		}
+	}
+	.baron-dock.compact .baron-dock-item:hover .baron-tile {
+		transform: translateY(-5px) scale(1.18);
+	}
+	.baron-dock-tip {
+		position: absolute;
+		bottom: calc(100% + 18px);
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 4px 10px;
+		border-radius: 8px;
+		background: var(--text-color);
+		color: var(--bg-color);
+		font-size: 12px;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.12s;
+	}
+	.baron-dock-item:hover .baron-dock-tip,
+	.baron-dock-item:focus-visible .baron-dock-tip {
+		opacity: 1;
+	}
+	.baron-dock-run {
+		position: absolute;
+		bottom: -6px;
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--baron-gold);
+		opacity: 0;
+	}
+	.baron-dock-item.running .baron-dock-run {
+		opacity: 1;
+	}
+	.baron-dock-item.current .baron-dock-run {
+		width: 14px;
+		border-radius: 3px;
+	}
+	.baron-dock-label {
+		display: none;
+	}
+	.baron-dock-sep {
+		width: 1px;
+		align-self: stretch;
+		margin: 6px 4px;
+		background: var(--border-color);
+	}
+	.baron-dock-hotzone {
+		display: block !important;
+		position: fixed;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 16px;
+		z-index: 1029;
+	}
+
+	// leave room so the dock never covers the end of a page
+	body.baron-dock-pinned .main-section {
+		padding-bottom: var(--baron-dock-space);
+	}
+	body:not(.baron-dock-pinned) .main-section {
+		padding-bottom: 40px;
+	}
+
+	// toasts sit above the dock
+	#alert-container {
+		bottom: var(--baron-dock-space);
+	}
+
+	// ------------------------------------------------------------------------
+	// Launcher
+	// ------------------------------------------------------------------------
+	.baron-launcher-overlay:not([hidden]) {
+		display: grid !important;
+		position: fixed;
+		inset: 0;
+		z-index: 1040;
+		place-items: start center;
+		padding: 9vh 16px 24px;
+		background: color-mix(in srgb, var(--baron-tab-bar) 55%, transparent);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+	}
+	.baron-launcher {
+		width: min(760px, 100%);
+		overflow: hidden;
+		background: var(--modal-bg);
+		border: 1px solid var(--border-color);
+		border-radius: 22px;
+		box-shadow: var(--shadow-lg);
+	}
+	.baron-launcher-search {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		height: 60px;
+		padding: 0 18px;
+		border-bottom: 1px solid var(--border-color);
+		color: var(--text-muted);
+		input {
+			flex: 1;
+			border: 0;
+			outline: none;
+			background: none;
+			font-size: 16px;
+			color: var(--text-color);
+		}
+	}
+	.baron-launcher-close {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 10px;
+		&:hover {
+			background: var(--baron-tint);
+		}
+	}
+	.baron-launcher-title {
+		padding: 14px 18px 0;
+		font-weight: 600;
+		color: var(--heading-color);
+	}
+	.baron-launcher-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+		gap: 8px;
+		max-height: 56vh;
+		padding: 18px;
+		overflow: auto;
+	}
+	.baron-launcher-app {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 6px;
+		border-radius: 14px;
+		color: var(--text-color);
+		font-size: 13px;
+		text-align: center;
+		text-decoration: none !important;
+		.baron-tile {
+			--tile: 52px;
+		}
+		&:hover,
+		&:focus-visible {
+			background: var(--baron-tint);
+			color: var(--text-color);
+		}
+	}
+	.baron-launcher-label {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.baron-launcher-empty {
+		grid-column: 1 / -1;
+		margin: 24px 0;
+		text-align: center;
+		color: var(--text-muted);
+	}
+	.baron-launcher-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 10px 18px;
+		border-top: 1px solid var(--border-color);
+		font-size: 12px;
+	}
+	.baron-launcher-toggle {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+		cursor: pointer;
+	}
+
+	// ------------------------------------------------------------------------
+	// Home screen (desktop page)
+	// ------------------------------------------------------------------------
+	body[data-route="desktop"],
+	body[data-route=""] {
+		background:
+			radial-gradient(900px 520px at 90% -8%, var(--baron-glow-1), transparent 62%),
+			radial-gradient(800px 460px at 0% 105%, var(--baron-glow-2), transparent 60%),
+			var(--bg-color);
+		background-attachment: fixed;
+		.page-container,
+		.page-body,
+		.layout-main-section,
+		.desktop-wrapper {
+			background: transparent;
+		}
+	}
+	.desktop-navbar {
+		background: var(--navbar-bg);
+		border-bottom: 1px solid var(--border-color);
+	}
+	// the Baron top bar already has brand, search, notifications and avatar
+	body.baron-topbar-on .desktop-navbar {
+		display: none !important;
+	}
+	.desktop-navbar-modal-search {
+		border-radius: 12px;
+		border: 1px solid var(--border-color);
+		background: var(--subtle-accent);
+	}
+	.baron-home {
+		display: flex !important;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 20px;
+		max-width: 1180px;
+		margin: 0 auto;
+		padding: 48px 24px 24px;
+	}
+	.baron-home-greeting {
+		margin: 0;
+		font-size: clamp(26px, 3.2vw, 36px);
+		font-weight: 700;
+		color: var(--heading-color);
+		text-wrap: balance;
+	}
+	.baron-home-date {
+		margin: 6px 0 0;
+		color: var(--text-muted);
+	}
+	.baron-home-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 10px;
+		width: min(560px, 100%);
+	}
+	.baron-home-search {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		height: 52px;
+		padding: 0 16px;
+		border-radius: 16px;
+		background: var(--baron-glass);
+		border: 1px solid var(--baron-glass-border);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		box-shadow: var(--shadow-base);
+		color: var(--text-muted);
+		font-size: 15px;
+		text-align: start;
+		transition: box-shadow 0.15s;
+		&:hover {
+			box-shadow: var(--shadow-lg);
+		}
+		span {
+			flex: 1;
+		}
+		kbd {
+			direction: ltr;
+			padding: 1px 6px;
+			border: 1px solid var(--border-color);
+			border-radius: 6px;
+			background: none;
+			color: var(--text-muted);
+			font-size: 11px;
+			box-shadow: none;
+		}
+	}
+	.baron-home-edit {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 10px;
+		border-radius: 8px;
+		color: var(--text-muted);
+		font-size: 12.5px;
+		&:hover {
+			background: var(--baron-tint);
+			color: var(--text-color);
+		}
+	}
+	// the dock replaces the icon grid; the grid comes back only while arranging
+	.desktop-wrapper:not([data-mode="Edit"]) .desktop-container {
+		display: none;
+	}
+	.desktop-wrapper[data-mode="Edit"] .baron-home {
+		display: none !important;
+	}
+
+	// ------------------------------------------------------------------------
+	// Home board: number cards, recently opened, quick create
+	// (configured in Desktop Settings → Home Screen)
+	// ------------------------------------------------------------------------
+	.baron-home-board {
+		display: flex !important;
+		flex-direction: column;
+		gap: 16px;
+		max-width: 1180px;
+		margin: 0 auto;
+		padding: 0 24px calc(var(--baron-dock-space) + 24px);
+	}
+	.desktop-wrapper[data-mode="Edit"] .baron-home-board {
+		display: none !important;
+	}
+	.baron-home-section-head {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: 8px;
+		&:empty {
+			display: none;
+		}
+	}
+	.baron-home-configure {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 12.5px;
+		color: var(--text-muted);
+		&:hover {
+			color: var(--text-color);
+			text-decoration: none;
+		}
+	}
+	.baron-home-cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		gap: 14px;
+		.widget.number-widget-box {
+			min-height: 0;
+			margin: 0;
+			padding: 16px 18px;
+			background: var(--fg-color);
+			border: 1px solid var(--border-color);
+			border-radius: var(--border-radius-lg);
+			box-shadow: none;
+			transition: border-color 0.15s;
+			&:hover {
+				border-color: color-mix(in srgb, var(--primary) 35%, var(--border-color));
+			}
+			.widget-title {
+				font-size: 12.5px;
+				font-weight: 500;
+				color: var(--text-muted);
+			}
+			.number {
+				font-size: 24px;
+				font-weight: 700;
+				color: var(--heading-color) !important;
+				font-variant-numeric: tabular-nums;
+			}
+			.card-stats {
+				font-size: 12px;
+			}
+		}
+	}
+	.baron-home-empty {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 18px 20px;
+		border: 1px dashed var(--dark-border-color);
+		border-radius: var(--border-radius-lg);
+		background: color-mix(in srgb, var(--fg-color) 70%, transparent);
+		p {
+			margin: 4px 0 0;
+			max-width: 65ch;
+			color: var(--text-muted);
+		}
+		.baron-home-configure {
+			color: var(--primary);
+			font-weight: 500;
+		}
+	}
+	.baron-home-cols {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: 16px;
+		align-items: start;
+		&.single {
+			grid-template-columns: 1fr;
+		}
+	}
+	.baron-home-panel {
+		overflow: hidden;
+		background: var(--fg-color);
+		border: 1px solid var(--border-color);
+		border-radius: var(--border-radius-lg);
+	}
+	.baron-home-panel-head {
+		padding: 14px 18px;
+		border-bottom: 1px solid var(--border-color);
+		h2 {
+			margin: 0;
+			font-size: 14.5px;
+			font-weight: 600;
+			color: var(--heading-color);
+		}
+	}
+	.baron-recent {
+		list-style: none;
+		margin: 0;
+		padding: 6px;
+		a {
+			display: grid;
+			grid-template-columns: 32px 1fr;
+			align-items: center;
+			gap: 12px;
+			padding: 9px 12px;
+			border-radius: 10px;
+			color: var(--text-color);
+			text-decoration: none;
+			&:hover {
+				background: var(--baron-tint);
+			}
+		}
+		.baron-tile {
+			--tile: 32px;
+			border-radius: 9px;
+		}
+		.baron-tab-letter {
+			display: grid;
+			place-items: center;
+		}
+	}
+	.baron-recent-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.baron-recent-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-weight: 500;
+	}
+	.baron-recent-sub {
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+	.baron-home-muted {
+		padding: 14px 12px;
+		color: var(--text-muted);
+	}
+	.baron-quick {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 8px;
+		padding: 12px;
+		button {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 12px;
+			border-radius: 12px;
+			border: 1px solid var(--border-color);
+			background: var(--subtle-accent);
+			font-size: 13px;
+			text-align: start;
+			&:hover {
+				border-color: var(--primary);
+			}
+		}
+	}
+	.baron-quick-plus {
+		display: grid;
+		place-items: center;
+		width: 26px;
+		height: 26px;
+		flex: none;
+		border-radius: 8px;
+		background: var(--baron-tint);
+		color: var(--primary);
+	}
+	@media (max-width: 900px) {
+		.baron-home-cols {
+			grid-template-columns: 1fr;
+		}
+	}
+	@media (max-width: 767px) {
+		.baron-home-board {
+			padding: 0 16px calc(var(--baron-dock-space) + 16px);
+		}
+		.baron-quick {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Phones: the tabs bar keeps only home, menu, notifications and account;
+	// the dock becomes a bottom navigation bar
+	// ------------------------------------------------------------------------
+	@media (max-width: 767px) {
+		--baron-dock-space: 84px;
+
+		.baron-tabs-list,
+		.baron-tab-new {
+			display: none !important;
+		}
+		.baron-dock,
+		.baron-dock.compact,
+		.baron-dock.is-hidden {
+			left: 0;
+			right: 0;
+			bottom: 0;
+			max-width: none;
+			transform: none;
+			opacity: 1;
+			pointer-events: auto;
+			justify-content: space-around;
+			gap: 0;
+			padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+			border-radius: 18px 18px 0 0;
+			.baron-tile {
+				--tile: 34px;
+			}
+		}
+		.baron-dock-item {
+			flex: 1;
+			gap: 4px;
+			.baron-dock-label {
+				display: block;
+				max-width: 72px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				font-size: 11px;
+				color: var(--text-muted);
+			}
+			.baron-dock-tip,
+			.baron-dock-run {
+				display: none;
+			}
+			&:hover .baron-tile,
+			&:hover + .baron-dock-item .baron-tile,
+			&:has(+ .baron-dock-item:hover) .baron-tile {
+				transform: none;
+			}
+		}
+		.baron-dock-sep,
+		.baron-dock-hotzone {
+			display: none !important;
+		}
+		body .main-section,
+		body.baron-dock-pinned .main-section,
+		body:not(.baron-dock-pinned) .main-section {
+			padding-bottom: var(--baron-dock-space);
+		}
+		.baron-home {
+			padding: 28px 16px 16px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.baron-dock,
+		.baron-tile,
+		.baron-dock-tip {
+			transition: none;
+		}
+	}
+}
+
+
+// ============================================================================
+// Tabs-bar buttons, side-bar drawer and coloured app tiles
+// ============================================================================
+html[data-brand="baron"] {
+
+	// ------------------------------------------------------------------------
+	// App tiles: gradient in the app's hue (--h) + white glyph
+	// ------------------------------------------------------------------------
+	.baron-app {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		border-radius: inherit;
+		color: #fff;
+		background: linear-gradient(
+			150deg,
+			unquote("hsl(var(--h) 42% 56%)"),
+			unquote("hsl(var(--h) 42% 36%)")
+		);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+		// Frappe's subtle SVG adds a 19% white square through the mask, so start darker
+		&.is-masked {
+			background: linear-gradient(
+				150deg,
+				unquote("hsl(var(--h) 46% 47%)"),
+				unquote("hsl(var(--h) 48% 27%)")
+			);
+		}
+	}
+	.baron-app-mask {
+		position: absolute;
+		inset: 0;
+		background: #fff;
+		-webkit-mask: var(--mask) center / 100% 100% no-repeat;
+		mask: var(--mask) center / 100% 100% no-repeat;
+	}
+	.baron-app .icon,
+	.baron-app .baron-app-icon {
+		width: 46%;
+		height: 46%;
+		color: #fff;
+		stroke: currentColor;
+		--icon-stroke: #fff;
+	}
+	.baron-app-letter {
+		font-weight: 700;
+		font-size: calc(var(--tile, 54px) * 0.42);
+		line-height: 1;
+	}
+	.baron-tile > .baron-app-img {
+		position: absolute;
+		inset: 0;
+		background: var(--fg-color);
+	}
+	.baron-folder-mini {
+		position: relative;
+		aspect-ratio: 1;
+		.baron-app-letter {
+			font-size: 0;
+		}
+	}
+	.baron-dock .baron-tile:not(.baron-tile-all) {
+		filter: drop-shadow(0 4px 6px rgba(19, 26, 51, 0.22));
+	}
+	.baron-tab-icon.baron-tile .baron-app-letter {
+		font-size: 11px;
+	}
+	.baron-tab-icon.baron-tile .baron-app {
+		box-shadow: none;
+	}
+
+	// ------------------------------------------------------------------------
+	// Buttons inside the tabs bar: menu (start), notifications + account (end)
+	// ------------------------------------------------------------------------
+	.baron-bar-btn {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 32px;
+		flex: none;
+		border-radius: 8px;
+		color: var(--text-muted);
+		&:hover {
+			background: var(--baron-tint);
+			color: var(--text-color);
+		}
+	}
+	.baron-tabs > .baron-topbar-menu {
+		align-self: center;
+		margin-inline-end: 4px;
+	}
+	.baron-bar-actions {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		align-self: center;
+		flex: none;
+		margin-inline-start: auto;
+		padding-inline-start: 8px;
+	}
+	.baron-avatar-btn {
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		.avatar {
+			width: 28px;
+			height: 28px;
+		}
+		.avatar-frame {
+			background: linear-gradient(
+				140deg,
+				var(--primary),
+				color-mix(in srgb, var(--primary) 50%, var(--baron-gold))
+			);
+			color: #fff;
+			font-weight: 600;
+		}
+	}
+	.baron-user-dropdown {
+		min-width: 220px;
+		margin-top: 8px;
+		.dropdown-item {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+	}
+	.baron-user-head {
+		display: flex;
+		flex-direction: column;
+		padding: 6px 12px 2px;
+		small {
+			color: var(--text-muted);
+		}
+	}
+	// notifications panel drops down from the bell
+	.baron-notifications-host {
+		position: absolute;
+		top: calc(100% + 8px);
+		inset-inline-end: 0;
+		.dropdown-notifications .notifications-list {
+			position: absolute;
+			top: 0;
+			left: auto;
+			right: auto;
+			inset-inline-end: 0;
+			width: min(380px, calc(100vw - 32px));
+			min-width: 0;
+			min-height: 0;
+			height: min(560px, calc(100vh - var(--baron-topbar-h) - 24px));
+			border: 1px solid var(--border-color);
+			border-radius: 16px;
+			box-shadow: var(--shadow-lg);
+		}
+	}
+
+	// ------------------------------------------------------------------------
+	// Frappe's side bar: always shown at the start (right in RTL). The button
+	// at its bottom switches between full width and icons only (Frappe
+	// remembers the choice). Search / notifications / account live in the
+	// tabs bar, so the side bar's own copies are hidden. Phones: a drawer
+	// opened from the ☰ button (the only place that button shows).
+	// ------------------------------------------------------------------------
+	.body-sidebar-container {
+		.standard-items-sections,
+		.dropdown-navbar-user {
+			display: none !important;
+		}
+	}
+	@media (min-width: 768px) {
+		.baron-tabs > .baron-topbar-menu {
+			display: none !important;
+		}
+		.body-sidebar-container .body-sidebar {
+			border-right: 0;
+			border-inline-end: 1px solid var(--border-color);
+		}
+		.body-sidebar .collapse-sidebar-link {
+			display: grid;
+			place-items: center;
+			flex: none;
+			width: 34px;
+			height: 34px;
+			margin-inline-start: 2px;
+			padding: 0;
+			border: 1px solid var(--border-color);
+			border-radius: 10px;
+			background: var(--card-bg);
+			color: var(--text-muted);
+			cursor: pointer;
+			transition:
+				background 0.15s,
+				color 0.15s,
+				border-color 0.15s;
+			&:hover {
+				background: var(--baron-tint);
+				border-color: var(--primary);
+				color: var(--primary);
+			}
+			&:focus-visible {
+				outline: 2px solid var(--baron-gold);
+				outline-offset: 2px;
+			}
+			&.hidden {
+				display: none;
+			}
+		}
+		// icons-only: centre the button in the narrow bar
+		.body-sidebar-container:not(.expanded) .collapse-sidebar-link {
+			margin-inline: auto;
+		}
+	}
+	@media (max-width: 767px) {
+		body:not(.baron-drawer-open) .body-sidebar-container {
+			display: none !important;
+		}
+		body.baron-drawer-open .body-sidebar-container {
+			display: flex !important;
+			position: fixed;
+			top: var(--baron-topbar-h);
+			bottom: 0;
+			inset-inline-start: 0;
+			z-index: 1031;
+			width: var(--sidebar-width);
+			box-shadow: var(--shadow-lg);
+			.body-sidebar-placeholder,
+			.overlay,
+			.collapse-sidebar-link,
+			.sidebar-resize-handle {
+				display: none !important;
+			}
+			.body-sidebar {
+				position: relative;
+				width: var(--sidebar-width);
+				height: 100% !important;
+				overflow-y: auto;
+			}
+		}
+		body.baron-drawer-open .baron-drawer-backdrop {
+			display: block !important;
+			position: fixed;
+			inset: var(--baron-topbar-h) 0 0 0;
+			z-index: 1030;
+			background: color-mix(in srgb, var(--bg-color) 45%, transparent);
+			backdrop-filter: blur(4px);
+		}
+	}
+}
