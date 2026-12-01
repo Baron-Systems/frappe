@@ -14,11 +14,11 @@ frappe.ui.baron.wallpapers = [
 	{ name: "aurora", label: __("شفق"), info: __("ألوان الشفق القطبي") },
 	{ name: "sky", label: __("سماء"), info: __("فجر هادئ، وسماء نجوم في الوضع الداكن") },
 ];
-frappe.ui.baron.default_wallpaper = "water";
+frappe.ui.baron.default_wallpaper = "sky";
 
 // frappe.session is filled in after the bundles run; boot already has the user
 frappe.ui.baron.wallpaper_cache_key = () =>
-	`baron_wallpaper:${frappe.session?.user || frappe.boot?.user?.name || ""}`;
+	`baron_wallpaper_choice:${frappe.session?.user || frappe.boot?.user?.name || ""}`;
 
 frappe.ui.baron.get_wallpaper = () => {
 	const known = (name) => frappe.ui.baron.wallpapers.some((w) => w.name === name);
@@ -35,15 +35,17 @@ frappe.ui.baron.get_wallpaper = () => {
 
 frappe.ui.baron.apply_wallpaper = (name) => {
 	document.documentElement.setAttribute("data-baron-wallpaper", name);
+};
+
+// a choice the user made (only that is cached — so a changed default still
+// reaches everyone who never picked one)
+frappe.ui.baron.set_wallpaper = (name) => {
+	frappe.ui.baron.apply_wallpaper(name);
 	try {
 		localStorage.setItem(frappe.ui.baron.wallpaper_cache_key(), name);
 	} catch (e) {
 		// storage blocked — the server copy still applies on the next load
 	}
-};
-
-frappe.ui.baron.set_wallpaper = (name) => {
-	frappe.ui.baron.apply_wallpaper(name);
 	if (frappe.boot?.user?.defaults) frappe.boot.user.defaults.baron_wallpaper = name;
 	return frappe.xcall("frappe.core.doctype.user.user.set_baron_wallpaper", { wallpaper: name });
 };

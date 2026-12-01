@@ -378,7 +378,7 @@ frappe.Application = class Application {
 	logout() {
 		var me = this;
 		me.logged_out = true;
-		frappe.confirm(__("Are you sure you want to log out?"), function () {
+		frappe.confirm(__("هل أنت متأكد أنك تريد تسجيل الخروج؟"), function () {
 			return frappe.call({
 				method: "logout",
 				callback: function (r) {

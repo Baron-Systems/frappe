@@ -1472,10 +1472,14 @@ def generate_keys(user: str):
 
 
 def to_baron_theme(theme: str | None) -> str:
-	"""Map any desk theme (incl. the removed Frappe ones) to a Baron theme."""
+	"""Map any desk theme (incl. the removed Frappe ones) to a Baron theme.
+
+	No choice yet → Baron Night (the default); old light themes → Baron."""
 	if theme in ("Baron", "Baron Dark"):
 		return theme
-	return "Baron Dark" if theme in ("Dark", "Timeless Night") else "Baron"
+	if not theme or theme in ("Dark", "Timeless Night", "Automatic"):
+		return "Baron Dark"
+	return "Baron"
 
 
 BARON_WALLPAPERS = ("water", "silk", "marble", "aurora", "sky")

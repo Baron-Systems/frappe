@@ -637,7 +637,7 @@
    "fieldname": "desk_theme",
    "fieldtype": "Select",
    "label": "Desk Theme",
-   "default": "Baron",
+   "default": "Baron Dark",
    "options": "Baron\nBaron Dark"
   },
   {

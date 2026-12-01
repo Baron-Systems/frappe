@@ -692,12 +692,21 @@ html[data-brand="baron"] {
 		}
 		kbd {
 			direction: ltr;
-			padding: 1px 6px;
+			// fixed box, text centred: the Arabic font's tall line metrics
+			// pushed the label to the top
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			height: 22px;
+			padding: 0 7px;
+			line-height: 1;
 			border: 1px solid var(--border-color);
 			border-radius: 6px;
 			background: none;
 			color: var(--text-muted);
+			font-family: "InterVariable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 			font-size: 11px;
+			font-weight: 500;
 			box-shadow: none;
 		}
 	}
@@ -1372,7 +1381,6 @@ html[data-brand="baron"] {
 // the account menu (wallpaper.js). Each sets --baron-wallpaper; the picker's
 // swatches carry the same attribute, so they preview the real thing.
 // ============================================================================
-html:not([data-baron-wallpaper]),
 [data-baron-wallpaper="water"] {
 	--baron-wallpaper:
 		radial-gradient(1000px 560px at 85% -10%, rgba(56, 170, 220, 0.28), transparent 62%),
@@ -1381,7 +1389,6 @@ html:not([data-baron-wallpaper]),
 		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'><path fill='rgba(255,255,255,0.5)' d='M0 190 C 240 140 480 250 720 205 C 960 160 1200 120 1440 175 L1440 320 L0 320 Z'/><path fill='rgba(255,255,255,0.35)' d='M0 240 C 260 200 520 290 780 248 C 1040 206 1240 198 1440 230 L1440 320 L0 320 Z'/><path fill='rgba(255,255,255,0.25)' d='M0 280 C 300 255 560 310 860 285 C 1100 265 1280 262 1440 278 L1440 320 L0 320 Z'/></svg>") center bottom / 100% 42% no-repeat,
 		linear-gradient(165deg, #eaf7fb 0%, #d7eef6 48%, #c4e3f0 100%);
 }
-[data-theme="dark"]:not([data-baron-wallpaper]),
 [data-theme="dark"][data-baron-wallpaper="water"],
 [data-theme="dark"] [data-baron-wallpaper="water"] {
 	--baron-wallpaper:
@@ -1443,12 +1450,14 @@ html:not([data-baron-wallpaper]),
 		#070a1c;
 }
 
+html:not([data-baron-wallpaper]),
 [data-baron-wallpaper="sky"] {
 	--baron-wallpaper:
 		radial-gradient(760px 380px at 80% 105%, rgba(255, 190, 140, 0.35), transparent 65%),
 		radial-gradient(700px 360px at 10% -5%, rgba(120, 150, 255, 0.22), transparent 65%),
 		linear-gradient(180deg, #dfe9ff 0%, #f3ecf6 55%, #fbe9dc 100%);
 }
+[data-theme="dark"]:not([data-baron-wallpaper]),
 [data-theme="dark"][data-baron-wallpaper="sky"],
 [data-theme="dark"] [data-baron-wallpaper="sky"] {
 	--baron-wallpaper:
