@@ -275,6 +275,9 @@ frappe.breadcrumbs = {
 
 	clear() {
 		this.$breadcrumbs = $(".navbar-breadcrumbs").empty();
+		// Baron themes: no logo crumb (the side bar header already shows the
+		// app), so the trail starts at the app name with no leading "/"
+		if (frappe.ui.baron?.is_enabled?.()) return;
 		let logo_html = frappe.boot.app_logo_url
 			? `<img src="${frappe.boot.app_logo_url}" style="height: 22px; width: 22px; vertical-align: middle; object-fit: contain;" alt="logo" />`
 			: frappe.utils.icon("grid");

@@ -7,6 +7,7 @@ frappe.provide("frappe.ui.baron");
 $(document).on("app_ready", () => {
 	if (!frappe.boot || !frappe.boot.setup_complete || frappe.boot.home_page === "setup-wizard") return;
 	if (frappe.ui.baron.dock) return;
+	frappe.ui.baron.apply_wallpaper?.(frappe.ui.baron.get_wallpaper());
 	try {
 		frappe.ui.baron.dock = new frappe.ui.baron.Dock();
 		frappe.ui.baron.tabs = new frappe.ui.baron.Tabs();

@@ -28,6 +28,8 @@ html[data-brand="baron"]:not([data-theme="dark"]),
 	--baron-glass: rgba(255, 255, 255, 0.72);
 	--baron-glass-border: rgba(255, 255, 255, 0.9);
 	--baron-tab-bar: #e8ecf5;
+	// tabs bar + side bar: highly transparent over the wallpaper
+	--baron-bar-glass: rgba(255, 255, 255, 0.28);
 	--baron-on-primary: #ffffff;
 
 	// navy-tinted gray scale
@@ -187,6 +189,7 @@ html[data-brand="baron"]:not([data-theme="dark"]),
 	--baron-glass: rgba(23, 32, 69, 0.66);
 	--baron-glass-border: rgba(255, 255, 255, 0.08);
 	--baron-tab-bar: #070b1d;
+	--baron-bar-glass: rgba(7, 11, 29, 0.32);
 	--baron-on-primary: #ffffff;
 
 	--gray-50: #e7eaf6;

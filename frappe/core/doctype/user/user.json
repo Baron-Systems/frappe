@@ -638,7 +638,7 @@
    "fieldtype": "Select",
    "label": "Desk Theme",
    "default": "Baron",
-   "options": "Baron\nBaron Dark\nLight\nDark\nSky Blue\nAutomatic"
+   "options": "Baron\nBaron Dark"
   },
   {
    "fieldname": "module_profile",
@@ -911,7 +911,7 @@
   }
  ],
  "make_attachments_public": 1,
- "modified": "2026-04-28 21:59:59.160099",
+ "modified": "2026-12-01 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Core",
  "name": "User",

@@ -86,7 +86,7 @@ class User(Document):
 		default_app: DF.Literal[None]
 		default_workspace: DF.Link | None
 		defaults: DF.Table[DefaultValue]
-		desk_theme: DF.Literal["Baron", "Baron Dark", "Light", "Dark", "Sky Blue", "Automatic"]
+		desk_theme: DF.Literal["Baron", "Baron Dark"]
 		document_follow_frequency: DF.Literal["Hourly", "Daily", "Weekly"]
 		document_follow_notify: DF.Check
 		email: DF.Data
@@ -212,6 +212,8 @@ class User(Document):
 		frappe.cache.delete_key("enabled_users")
 
 	def validate(self):
+		# only the Baron themes exist now; carry old choices over
+		self.desk_theme = to_baron_theme(self.desk_theme)
 		if self.new_password:
 			self.__new_password = self.new_password
 		self.new_password = ""
@@ -1469,9 +1471,27 @@ def generate_keys(user: str):
 	return {"api_key": user_details.api_key, "api_secret": api_secret}
 
 
+def to_baron_theme(theme: str | None) -> str:
+	"""Map any desk theme (incl. the removed Frappe ones) to a Baron theme."""
+	if theme in ("Baron", "Baron Dark"):
+		return theme
+	return "Baron Dark" if theme in ("Dark", "Timeless Night") else "Baron"
+
+
+BARON_WALLPAPERS = ("water", "silk", "marble", "aurora", "sky")
+
+
+@frappe.whitelist()
+def set_baron_wallpaper(wallpaper: str):
+	"""Home screen background chosen by the current user (kept as a user default)."""
+	if wallpaper not in BARON_WALLPAPERS:
+		frappe.throw(frappe._("Unknown wallpaper"))
+	frappe.defaults.set_user_default("baron_wallpaper", wallpaper)
+
+
 @frappe.whitelist()
 def switch_theme(theme):
-	if theme in ["Baron", "Baron Dark", "Dark", "Light", "Sky Blue", "Automatic"]:
+	if theme in ["Baron", "Baron Dark"]:
 		frappe.db.set_value("User", frappe.session.user, "desk_theme", theme)
 
 

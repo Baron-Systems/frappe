@@ -337,6 +337,29 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 	}
 
 	setup_app_switcher() {
+		// Baron themes: the header collapses the side bar to icons and a second
+		// click expands it again (no app-switcher menu; apps are on the home
+		// screen and in the launcher). In the phone drawer it closes the drawer.
+		if (frappe.ui.baron?.is_enabled?.()) {
+			const toggle = (e) => {
+				e.preventDefault();
+				if (frappe.is_mobile()) {
+					frappe.ui.baron.topbar?.toggle_drawer(false);
+				} else {
+					frappe.app.sidebar.toggle_width();
+					// collapsing unbinds Frappe's mouseleave, leaving "hover" on
+					this.wrapper.removeClass("hover");
+				}
+			};
+			this.wrapper
+				.addClass("baron-sidebar-toggle")
+				.attr({ role: "button", tabindex: 0, title: __("تصغير / تكبير القائمة") })
+				.on("click", toggle)
+				.on("keydown", (e) => {
+					if (e.key === "Enter" || e.key === " ") toggle(e);
+				});
+			return;
+		}
 		frappe.ui.create_menu({
 			parent: this.wrapper,
 			menu_items: this.dropdown_items,

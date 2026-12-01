@@ -45,7 +45,9 @@ frappe.ui.ThemeSwitcher = class ThemeSwitcher {
 	}
 
 	refresh() {
-		this.current_theme = document.documentElement.getAttribute("data-theme-mode") || "light";
+		this.current_theme = frappe.ui.to_baron_theme(
+			document.documentElement.getAttribute("data-theme-mode")
+		);
 		this.fetch_themes().then(() => {
 			this.render();
 		});
@@ -64,22 +66,8 @@ frappe.ui.ThemeSwitcher = class ThemeSwitcher {
 					label: __("Baron Night"),
 					info: __("Baron Dark Theme"),
 				},
-				{
-					name: "light",
-					label: __("Light"),
-					info: __("Light Theme"),
-				},
-				{
-					name: "dark",
-					label: __("Timeless Night"),
-					info: __("Dark Theme"),
-				},
-				{
-				name: "sky blue",
-				label: __("Sky Blue"),
-				info: __("Sky Blue Theme"),
-			},
 			];
+			// only the Baron themes are offered (Frappe's own ones were removed)
 			resolve();
 		});
 	}
@@ -171,8 +159,19 @@ frappe.ui.brand_themes = {
 	"baron dark": { brand: "baron", theme: "dark" },
 };
 
+// Only the Baron themes exist now; an old saved choice maps onto them.
+frappe.ui.to_baron_theme = (theme_mode) => {
+	theme_mode = (theme_mode || "").toLowerCase();
+	if (frappe.ui.brand_themes[theme_mode]) return theme_mode;
+	if (theme_mode === "dark") return "baron dark";
+	if (theme_mode === "automatic") {
+		return frappe.ui.dark_theme_media_query.matches ? "baron dark" : "baron";
+	}
+	return "baron";
+};
+
 frappe.ui.get_theme_attributes = (theme_mode) => {
-	return frappe.ui.brand_themes[theme_mode] || { brand: null, theme: theme_mode };
+	return frappe.ui.brand_themes[frappe.ui.to_baron_theme(theme_mode)];
 };
 
 frappe.ui.set_theme = (theme) => {

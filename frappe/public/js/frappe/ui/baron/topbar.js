@@ -47,6 +47,25 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 		const items = [
 			{ label: __("حسابي"), icon: "user", run: () => frappe.ui.toolbar.route_to_user() },
 			{ label: __("المظهر"), icon: "sun-moon", run: () => new frappe.ui.ThemeSwitcher().show() },
+			{
+				label: __("تغيير الخلفية"),
+				icon: "image",
+				run: () => new frappe.ui.baron.WallpaperPicker().show(),
+			},
+			{
+				// Frappe's "Toggle Full Width" (per browser, off by default); it
+				// used to sit in the side bar header menu
+				label: __("العرض الكامل للصفحات"),
+				icon: "maximize",
+				run: () => {
+					frappe.ui.toolbar.toggle_full_width();
+					const on = document.body.classList.contains("full-width");
+					frappe.show_alert(
+						{ message: on ? __("العرض الكامل: مفعّل") : __("العرض الكامل: متوقف"), indicator: "blue" },
+						2
+					);
+				},
+			},
 		];
 		if ((frappe.boot.session_defaults || []).length) {
 			items.push({
@@ -62,7 +81,7 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 		});
 
 		// items configured in Navbar Settings → Settings Dropdown
-		const seen = new Set(["my settings", "toggle theme", "log out", "logout", "reload"]);
+		const seen = new Set(["my settings", "toggle theme", "log out", "logout", "reload", "toggle full width"]);
 		(frappe.boot.navbar_settings?.settings_dropdown || []).forEach((item) => {
 			const label = item.item_label || item.label;
 			if (!label || item.hidden || seen.has(label.toLowerCase())) return;
@@ -88,7 +107,7 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 				item.divider
 					? `<div class="dropdown-divider"></div>`
 					: `<a class="dropdown-item" href="#" data-index="${i}">
-						${item.icon ? frappe.utils.icon(item.icon, "sm") : ""}
+						${item.icon ? frappe.utils.icon(item.icon, "sm") : `<span class="baron-menu-icon-slot"></span>`}
 						<span>${frappe.utils.escape_html(item.label)}</span>
 					</a>`
 			)

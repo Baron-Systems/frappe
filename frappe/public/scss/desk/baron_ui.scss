@@ -528,13 +528,97 @@ html[data-brand="baron"] {
 	// ------------------------------------------------------------------------
 	// Home screen (desktop page)
 	// ------------------------------------------------------------------------
+	// The chosen wallpaper is the background of every screen; cards, forms and
+	// lists keep their own surface on top of it.
+	&,
+	body {
+		background: var(--baron-wallpaper, var(--bg-color));
+		background-attachment: fixed;
+	}
+	.page-container {
+		background: transparent;
+	}
+	// The sticky page head must hide what scrolls under it, so it paints the
+	// same wallpaper, pinned to the window: no visible edge.
+	.page-head {
+		background: var(--baron-wallpaper, var(--bg-color));
+		background-attachment: fixed;
+	}
+	// Tabs bar and side bar: highly transparent, the wallpaper shows through.
+	// The tabs bar is sticky, so it paints the window-pinned wallpaper under a
+	// light veil: it looks see-through but content scrolling under it stays hidden.
+	.baron-tabs {
+		background:
+			linear-gradient(var(--baron-bar-glass), var(--baron-bar-glass)),
+			var(--baron-wallpaper, var(--baron-tab-bar));
+		background-attachment: fixed;
+	}
+	.body-sidebar {
+		background: var(--baron-bar-glass) !important;
+		backdrop-filter: blur(16px) saturate(1.3);
+		-webkit-backdrop-filter: blur(16px) saturate(1.3);
+	}
+
+	// The page scrolls in .main-section, which keeps a strip free for its
+	// scrollbar (scrollbar-gutter: stable). The tabs bar lives inside it and
+	// cannot paint that strip, so the bar's veil + bottom line are repeated
+	// behind it at full window width — the bar then reaches the edge.
+	body.baron-tabs-on::before {
+		content: "";
+		position: fixed;
+		top: var(--baron-topbar-h, 0px);
+		left: 0;
+		right: 0;
+		height: var(--baron-tabs-h);
+		z-index: 1;
+		pointer-events: none;
+		background: var(--baron-bar-glass);
+		border-bottom: 1px solid var(--border-color);
+	}
+	.main-section {
+		scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent;
+	}
+
+	// side bar header = collapse / expand toggle (sidebar_header.js)
+	.sidebar-header.baron-sidebar-toggle {
+		cursor: pointer;
+		border-radius: 12px;
+		.drop-icon {
+			display: none !important;
+		}
+		// Frappe's JS "hover" class can get stuck when the bar collapses
+		// (it unbinds mouseleave); only the real :hover shows a background
+		&.hover {
+			background: transparent;
+		}
+		&:hover {
+			background: var(--baron-tint);
+		}
+	}
+
+	// page head: no back / forward buttons (the browser and the tabs bar do that)
+	.page-head .history-nav-btn {
+		display: none !important;
+	}
+
+	// phones / iOS ignore fixed backgrounds — a plain head there
+	@media (max-width: 767px) {
+		.page-head {
+			background: var(--bg-color);
+		}
+		.baron-tabs {
+			background: var(--baron-tab-bar);
+		}
+		body.baron-tabs-on::before {
+			background: var(--baron-tab-bar);
+		}
+		// the drawer lies over the page: more veil so it stays readable
+		body.baron-drawer-open .body-sidebar {
+			background: color-mix(in srgb, var(--bg-color) 80%, transparent) !important;
+		}
+	}
 	body[data-route="desktop"],
 	body[data-route=""] {
-		background:
-			radial-gradient(900px 520px at 90% -8%, var(--baron-glow-1), transparent 62%),
-			radial-gradient(800px 460px at 0% 105%, var(--baron-glow-2), transparent 60%),
-			var(--bg-color);
-		background-attachment: fixed;
 		.page-container,
 		.page-body,
 		.layout-main-section,
@@ -1001,6 +1085,89 @@ html[data-brand="baron"] {
 			var(--shadow-md);
 	}
 
+	// wallpaper picker
+	.baron-wallpaper-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 14px;
+		padding-bottom: 6px;
+	}
+	@media (max-width: 575px) {
+		.baron-wallpaper-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.baron-wallpaper-option {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		text-align: center;
+		&:hover .baron-wallpaper-swatch {
+			transform: translateY(-2px);
+			box-shadow: var(--shadow-md);
+		}
+		&.selected .baron-wallpaper-swatch {
+			box-shadow:
+				0 0 0 2px var(--modal-bg, var(--card-bg)),
+				0 0 0 4px var(--baron-gold);
+		}
+		&.selected .baron-wallpaper-label {
+			color: var(--heading-color);
+			font-weight: 600;
+		}
+	}
+	.baron-wallpaper-swatch {
+		position: relative;
+		display: block;
+		aspect-ratio: 16 / 10;
+		border-radius: 14px;
+		border: 1px solid var(--border-color);
+		background: var(--baron-wallpaper);
+		transition:
+			transform 0.15s,
+			box-shadow 0.15s;
+	}
+	.baron-wallpaper-check {
+		position: absolute;
+		top: 8px;
+		inset-inline-end: 8px;
+		display: none;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 50%;
+		background: var(--baron-gold);
+		color: #1e2a5a;
+		.icon {
+			width: 14px;
+			height: 14px;
+			stroke: currentColor;
+		}
+	}
+	.baron-wallpaper-option.selected .baron-wallpaper-check {
+		display: grid;
+	}
+	.baron-wallpaper-label {
+		font-size: 13px;
+		color: var(--text-muted);
+	}
+
+	// account menu: icon right next to its label, same slot for every row
+	.baron-user-dropdown .dropdown-item {
+		justify-content: flex-start;
+		text-align: start;
+		> .icon,
+		> .baron-menu-icon-slot {
+			flex: none;
+			width: 16px;
+			height: 16px;
+			margin: 0 !important;
+		}
+		> span:last-child {
+			flex: 1;
+		}
+	}
+
 	// ------------------------------------------------------------------------
 	// The app's dock tile reused elsewhere: side bar header, app switcher,
 	// home-page icon grid (frappe.ui.baron.app_tile / desktop_icon.html)
@@ -1141,15 +1308,16 @@ html[data-brand="baron"] {
 	}
 
 	// ------------------------------------------------------------------------
-	// Frappe's side bar: always shown at the start (right in RTL). The button
-	// at its bottom switches between full width and icons only (Frappe
-	// remembers the choice). Search / notifications / account live in the
+	// Frappe's side bar: always shown at the start (right in RTL). Clicking its
+	// header switches between full width and icons only (sidebar_header.js;
+	// Frappe remembers the choice) — the bottom collapse button is hidden. Search / notifications / account live in the
 	// tabs bar, so the side bar's own copies are hidden. Phones: a drawer
 	// opened from the ☰ button (the only place that button shows).
 	// ------------------------------------------------------------------------
 	.body-sidebar-container {
 		.standard-items-sections,
-		.dropdown-navbar-user {
+		.dropdown-navbar-user,
+		.collapse-sidebar-link {
 			display: none !important;
 		}
 	}
@@ -1160,40 +1328,6 @@ html[data-brand="baron"] {
 		.body-sidebar-container .body-sidebar {
 			border-right: 0;
 			border-inline-end: 1px solid var(--border-color);
-		}
-		.body-sidebar .collapse-sidebar-link {
-			display: grid;
-			place-items: center;
-			flex: none;
-			width: 34px;
-			height: 34px;
-			margin-inline-start: 2px;
-			padding: 0;
-			border: 1px solid var(--border-color);
-			border-radius: 10px;
-			background: var(--card-bg);
-			color: var(--text-muted);
-			cursor: pointer;
-			transition:
-				background 0.15s,
-				color 0.15s,
-				border-color 0.15s;
-			&:hover {
-				background: var(--baron-tint);
-				border-color: var(--primary);
-				color: var(--primary);
-			}
-			&:focus-visible {
-				outline: 2px solid var(--baron-gold);
-				outline-offset: 2px;
-			}
-			&.hidden {
-				display: none;
-			}
-		}
-		// icons-only: centre the button in the narrow bar
-		.body-sidebar-container:not(.expanded) .collapse-sidebar-link {
-			margin-inline: auto;
 		}
 	}
 	@media (max-width: 767px) {
@@ -1231,4 +1365,97 @@ html[data-brand="baron"] {
 			backdrop-filter: blur(4px);
 		}
 	}
+}
+
+// ============================================================================
+// Home screen backgrounds ("الخلفية") — html[data-baron-wallpaper], chosen in
+// the account menu (wallpaper.js). Each sets --baron-wallpaper; the picker's
+// swatches carry the same attribute, so they preview the real thing.
+// ============================================================================
+html:not([data-baron-wallpaper]),
+[data-baron-wallpaper="water"] {
+	--baron-wallpaper:
+		radial-gradient(1000px 560px at 85% -10%, rgba(56, 170, 220, 0.28), transparent 62%),
+		radial-gradient(900px 520px at 0% 100%, rgba(64, 200, 190, 0.22), transparent 60%),
+		radial-gradient(700px 420px at 30% 28%, rgba(255, 255, 255, 0.6), transparent 70%),
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'><path fill='rgba(255,255,255,0.5)' d='M0 190 C 240 140 480 250 720 205 C 960 160 1200 120 1440 175 L1440 320 L0 320 Z'/><path fill='rgba(255,255,255,0.35)' d='M0 240 C 260 200 520 290 780 248 C 1040 206 1240 198 1440 230 L1440 320 L0 320 Z'/><path fill='rgba(255,255,255,0.25)' d='M0 280 C 300 255 560 310 860 285 C 1100 265 1280 262 1440 278 L1440 320 L0 320 Z'/></svg>") center bottom / 100% 42% no-repeat,
+		linear-gradient(165deg, #eaf7fb 0%, #d7eef6 48%, #c4e3f0 100%);
+}
+[data-theme="dark"]:not([data-baron-wallpaper]),
+[data-theme="dark"][data-baron-wallpaper="water"],
+[data-theme="dark"] [data-baron-wallpaper="water"] {
+	--baron-wallpaper:
+		radial-gradient(1000px 560px at 85% -10%, rgba(56, 170, 220, 0.2), transparent 62%),
+		radial-gradient(900px 520px at 0% 100%, rgba(45, 190, 180, 0.14), transparent 60%),
+		url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320' preserveAspectRatio='none'><path fill='rgba(120,200,255,0.08)' d='M0 190 C 240 140 480 250 720 205 C 960 160 1200 120 1440 175 L1440 320 L0 320 Z'/><path fill='rgba(120,200,255,0.06)' d='M0 240 C 260 200 520 290 780 248 C 1040 206 1240 198 1440 230 L1440 320 L0 320 Z'/><path fill='rgba(120,200,255,0.05)' d='M0 280 C 300 255 560 310 860 285 C 1100 265 1280 262 1440 278 L1440 320 L0 320 Z'/></svg>") center bottom / 100% 42% no-repeat,
+		linear-gradient(165deg, #061423 0%, #08223a 55%, #0a2c45 100%);
+}
+
+[data-baron-wallpaper="silk"] {
+	--baron-wallpaper:
+		linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.4) 50%, transparent 62%),
+		radial-gradient(900px 520px at 90% -8%, rgba(30, 42, 90, 0.16), transparent 62%),
+		radial-gradient(800px 460px at 0% 105%, rgba(201, 162, 39, 0.18), transparent 60%),
+		#f4f5f9;
+}
+[data-theme="dark"][data-baron-wallpaper="silk"],
+[data-theme="dark"] [data-baron-wallpaper="silk"] {
+	--baron-wallpaper:
+		linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.04) 50%, transparent 62%),
+		radial-gradient(900px 520px at 90% -8%, rgba(82, 104, 200, 0.28), transparent 62%),
+		radial-gradient(800px 460px at 0% 105%, rgba(217, 180, 63, 0.12), transparent 60%),
+		#0a0f26;
+}
+
+[data-baron-wallpaper="marble"] {
+	--baron-wallpaper:
+		linear-gradient(118deg, transparent 30%, rgba(184, 144, 28, 0.22) 30.3%, transparent 31%),
+		linear-gradient(128deg, transparent 58%, rgba(140, 140, 150, 0.16) 58.2%, transparent 58.9%),
+		linear-gradient(104deg, transparent 72%, rgba(184, 144, 28, 0.14) 72.2%, transparent 72.7%),
+		radial-gradient(640px 420px at 20% 20%, rgba(0, 0, 0, 0.035), transparent 70%),
+		radial-gradient(720px 520px at 80% 70%, rgba(0, 0, 0, 0.03), transparent 70%),
+		#f7f4ee;
+}
+[data-theme="dark"][data-baron-wallpaper="marble"],
+[data-theme="dark"] [data-baron-wallpaper="marble"] {
+	--baron-wallpaper:
+		linear-gradient(118deg, transparent 30%, rgba(217, 180, 63, 0.18) 30.3%, transparent 31%),
+		linear-gradient(128deg, transparent 58%, rgba(200, 200, 210, 0.08) 58.2%, transparent 58.9%),
+		linear-gradient(104deg, transparent 72%, rgba(217, 180, 63, 0.1) 72.2%, transparent 72.7%),
+		radial-gradient(640px 420px at 20% 20%, rgba(255, 255, 255, 0.03), transparent 70%),
+		radial-gradient(720px 520px at 80% 70%, rgba(255, 255, 255, 0.025), transparent 70%),
+		#141518;
+}
+
+[data-baron-wallpaper="aurora"] {
+	--baron-wallpaper:
+		radial-gradient(900px 520px at 15% 0%, rgba(139, 92, 246, 0.2), transparent 62%),
+		radial-gradient(900px 520px at 85% 10%, rgba(45, 212, 191, 0.2), transparent 62%),
+		radial-gradient(820px 520px at 50% 100%, rgba(59, 130, 246, 0.16), transparent 62%),
+		#f5f3fb;
+}
+[data-theme="dark"][data-baron-wallpaper="aurora"],
+[data-theme="dark"] [data-baron-wallpaper="aurora"] {
+	--baron-wallpaper:
+		radial-gradient(900px 520px at 15% 0%, rgba(139, 92, 246, 0.32), transparent 62%),
+		radial-gradient(900px 520px at 85% 10%, rgba(45, 212, 191, 0.24), transparent 62%),
+		radial-gradient(820px 520px at 50% 100%, rgba(59, 130, 246, 0.22), transparent 62%),
+		#070a1c;
+}
+
+[data-baron-wallpaper="sky"] {
+	--baron-wallpaper:
+		radial-gradient(760px 380px at 80% 105%, rgba(255, 190, 140, 0.35), transparent 65%),
+		radial-gradient(700px 360px at 10% -5%, rgba(120, 150, 255, 0.22), transparent 65%),
+		linear-gradient(180deg, #dfe9ff 0%, #f3ecf6 55%, #fbe9dc 100%);
+}
+[data-theme="dark"][data-baron-wallpaper="sky"],
+[data-theme="dark"] [data-baron-wallpaper="sky"] {
+	--baron-wallpaper:
+		radial-gradient(1.5px 1.5px at 30px 40px, rgba(255, 255, 255, 0.85), transparent) 0 0 / 230px 230px,
+		radial-gradient(1px 1px at 120px 160px, rgba(255, 255, 255, 0.6), transparent) 0 0 / 230px 230px,
+		radial-gradient(1.2px 1.2px at 190px 80px, rgba(255, 255, 255, 0.7), transparent) 0 0 / 170px 170px,
+		radial-gradient(1px 1px at 60px 120px, rgba(217, 180, 63, 0.7), transparent) 0 0 / 310px 310px,
+		radial-gradient(900px 480px at 80% -5%, rgba(82, 104, 200, 0.3), transparent 62%),
+		linear-gradient(180deg, #050816 0%, #0b1433 60%, #16204a 100%);
 }
