@@ -65,7 +65,13 @@ html[dir="ltr"] .baron-login {
 	max-width: 100%;
 	min-height: 100vh;
 	padding: 0 48px 28px;
-	background: #ffffff;
+	// the system's default wallpaper, "sky" (its light/dawn version, so the
+	// dark brand text, fields and button keep their reference colours) —
+	// same layers as [data-baron-wallpaper="sky"] in desk/baron_ui.scss
+	background:
+		radial-gradient(760px 380px at 80% 105%, rgba(255, 190, 140, 0.35), transparent 65%),
+		radial-gradient(700px 360px at 10% -5%, rgba(120, 150, 255, 0.22), transparent 65%),
+		linear-gradient(180deg, #dfe9ff 0%, #f3ecf6 55%, #fbe9dc 100%);
 	box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
 }
 
@@ -76,7 +82,8 @@ html[dir="ltr"] .baron-login {
 	gap: 16px;
 	margin: 0 -48px 40px;
 	padding: 48px 48px 34px;
-	box-shadow: 0 12px 18px -14px rgba(15, 23, 42, 0.28);
+	// a hairline instead of the shadow strip, so the wallpaper runs through
+	border-bottom: 1px solid rgba(7, 25, 62, 0.08);
 }
 .baron-brand-mark {
 	flex: none;
@@ -124,7 +131,7 @@ html[dir="ltr"] .baron-login {
 	gap: 8px;
 	margin-top: 32px;
 	padding-top: 18px;
-	border-top: 1px solid $foot-divider;
+	border-top: 1px solid rgba(7, 25, 62, 0.08);
 	color: $foot-link;
 	font-size: 13px;
 	a {
