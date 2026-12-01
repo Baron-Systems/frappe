@@ -18,7 +18,7 @@ html[data-brand="baron"] {
 	--baron-tabs-h: 42px;
 	--baron-topbar-h: 0px; // the separate top bar was removed
 	--baron-top: calc(var(--baron-topbar-h) + var(--baron-tabs-h));
-	--baron-dock-space: 104px;
+	--baron-dock-space: 92px;
 
 	// ------------------------------------------------------------------------
 	// Tabs bar
@@ -281,12 +281,16 @@ html[data-brand="baron"] {
 			opacity 0.2s,
 			padding 0.2s;
 
+		// dock tiles are a little smaller than the launcher's (54px)
+		.baron-tile {
+			--tile: 46px;
+		}
 		&.compact {
 			gap: 4px;
 			padding: 6px 8px;
 			border-radius: 18px;
 			.baron-tile {
-				--tile: 38px;
+				--tile: 34px;
 			}
 		}
 		&.is-hidden {
@@ -303,15 +307,15 @@ html[data-brand="baron"] {
 		text-decoration: none !important;
 		color: var(--text-color);
 		&:hover .baron-tile {
-			transform: translateY(-8px) scale(1.22);
+			transform: translateY(-5px) scale(1.12);
 		}
 		&:hover + .baron-dock-item .baron-tile,
 		&:has(+ .baron-dock-item:hover) .baron-tile {
-			transform: translateY(-3px) scale(1.08);
+			transform: translateY(-2px) scale(1.04);
 		}
 	}
 	.baron-dock.compact .baron-dock-item:hover .baron-tile {
-		transform: translateY(-5px) scale(1.18);
+		transform: translateY(-4px) scale(1.1);
 	}
 	.baron-dock-tip {
 		position: absolute;
@@ -378,6 +382,20 @@ html[data-brand="baron"] {
 	// toasts sit above the dock
 	#alert-container {
 		bottom: var(--baron-dock-space);
+	}
+
+	// the dock is shown on the home screen only
+	body.baron-dock-off {
+		.baron-dock,
+		.baron-dock-hotzone {
+			display: none !important;
+		}
+		.main-section {
+			padding-bottom: 24px !important;
+		}
+		#alert-container {
+			bottom: 0;
+		}
 	}
 
 	// ------------------------------------------------------------------------
@@ -483,6 +501,21 @@ html[data-brand="baron"] {
 		padding: 10px 18px;
 		border-top: 1px solid var(--border-color);
 		font-size: 12px;
+	}
+	.baron-launcher-advanced {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 10px;
+		border-radius: 8px;
+		color: var(--text-muted);
+		&:hover {
+			background: var(--baron-tint);
+			color: var(--text-color);
+		}
+		&[hidden] {
+			display: none;
+		}
 	}
 	.baron-launcher-toggle {
 		display: flex;
@@ -952,6 +985,62 @@ html[data-brand="baron"] {
 		box-shadow: none;
 	}
 
+	// launcher: drag & drop ordering
+	.baron-launcher-grid.is-sortable .baron-launcher-app {
+		cursor: grab;
+		&:active {
+			cursor: grabbing;
+		}
+	}
+	.baron-launcher-app.is-ghost {
+		opacity: 0.35;
+	}
+	.baron-launcher-app.is-chosen .baron-tile {
+		box-shadow:
+			0 0 0 2px var(--baron-gold),
+			var(--shadow-md);
+	}
+
+	// ------------------------------------------------------------------------
+	// The app's dock tile reused elsewhere: side bar header, app switcher,
+	// home-page icon grid (frappe.ui.baron.app_tile / desktop_icon.html)
+	// ------------------------------------------------------------------------
+	.baron-app-tile {
+		border-radius: 28%;
+		transform: none;
+		.baron-app {
+			box-shadow: none;
+		}
+	}
+	.sidebar-header {
+		.sidebar-item-icon:has(.baron-app-tile),
+		.header-logo:has(.baron-app-tile) {
+			padding: 0;
+			background: none !important;
+		}
+	}
+	.sidebar-header-menu .sidebar-item-icon:has(.baron-app-tile) {
+		padding: 0;
+		background: none;
+	}
+	.baron-app-tile .baron-app-letter {
+		font-size: calc(var(--tile) * 0.45);
+	}
+	// home-page grid: Frappe sizes .icon-container, the tile fills it
+	.icon-container.baron-icon-container {
+		position: relative;
+		--tile: var(--desktop-icon-dimension, 54px);
+		padding: 0;
+		border: 0;
+		border-radius: 28%;
+		background: none !important;
+		> .baron-app-img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
 	// ------------------------------------------------------------------------
 	// Buttons inside the tabs bar: menu (start), notifications + account (end)
 	// ------------------------------------------------------------------------
@@ -973,6 +1062,18 @@ html[data-brand="baron"] {
 		align-self: center;
 		margin-inline-end: 4px;
 	}
+	// unread notifications
+	.baron-bell-dot {
+		position: absolute;
+		top: 6px;
+		inset-inline-end: 6px;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--baron-gold);
+		box-shadow: 0 0 0 2px var(--baron-tab-bar);
+	}
+
 	.baron-bar-actions {
 		position: relative;
 		display: flex;

@@ -387,6 +387,8 @@ class NotificationsView extends BaseNotificationsView {
 	toggle_notification_icon(seen) {
 		this.notifications_icon.find(".notifications-seen").toggle(seen);
 		this.notifications_icon.find(".notifications-unseen").toggle(!seen);
+		// lets other bells (e.g. the Baron tabs bar) show the unread dot too
+		$(document).trigger("notifications-seen-change", [seen]);
 	}
 
 	toggle_seen(flag) {

@@ -19,6 +19,8 @@ frappe.ui.baron.Tabs = class BaronTabs {
 		this.active_key = null;
 		this.opening_app = null;
 		this.restoring = null;
+		// new records: their values when the form opened (see is_dirty)
+		this.new_snapshots = {};
 		this.make();
 		this.bind();
 		this.on_route_change();
@@ -111,8 +113,12 @@ frappe.ui.baron.Tabs = class BaronTabs {
 			this.recent = this.recent.filter((r) => !(r.doctype === doctype && r.docname === old_name));
 			const tab = this.tabs.find((t) => t.doctype === doctype && t.docname === old_name);
 			if (!tab) return;
+			const old_key = tab.key;
 			tab.docname = new_name;
 			tab.key = tab.key.slice(0, tab.key.lastIndexOf("/") + 1) + new_name;
+			this.tabs.forEach((t) => {
+				if (t.opener === old_key) t.opener = tab.key;
+			});
 			if (this.active_key && this.active_key.endsWith("/" + old_name)) this.active_key = tab.key;
 			this.save();
 		});
@@ -120,6 +126,18 @@ frappe.ui.baron.Tabs = class BaronTabs {
 		$(document).on("form-refresh", (e, frm) => {
 			const tab = this.tabs.find((t) => t.doctype === frm.doctype && t.docname === frm.docname);
 			if (tab) this.refresh_title(tab);
+			// Frappe marks every new record "not saved" from the start; remember
+			// how it looked once the form settled (defaults, onload scripts) so
+			// an untouched one can be closed without a prompt
+			const doc = frm.doc;
+			const key = `${frm.doctype}/${frm.docname}`;
+			if (doc && doc.__islocal && !(key in this.new_snapshots)) {
+				this.new_snapshots[key] = null;
+				setTimeout(() => {
+					const current = locals[frm.doctype]?.[frm.docname];
+					if (current) this.new_snapshots[key] = this.snapshot(current);
+				}, 1000);
+			}
 		});
 
 		frappe.ui.keys?.add_shortcut({
@@ -155,8 +173,24 @@ frappe.ui.baron.Tabs = class BaronTabs {
 
 		if (key !== "home") {
 			let tab = this.tabs.find((t) => t.key === key);
+			// Frappe turns ".../new" into ".../new-doctype-1" by replacing the
+			// address: that is the same tab, not a second one (a leftover "new"
+			// tab would create yet another record when it got focus)
+			if (
+				!tab &&
+				previous &&
+				route[0] === "Form" &&
+				previous.doctype === route[1] &&
+				String(route[2] || "").startsWith("new-") &&
+				this.is_new_placeholder(previous)
+			) {
+				tab = previous;
+				tab.key = key;
+			}
 			if (!tab) {
-				tab = { key, url };
+				// remember who opened it: closing it goes back there (e.g. a new
+				// record created from a link field returns to that form)
+				tab = { key, url, opener: previous?.key || null };
 				const after = previous ? this.tabs.indexOf(previous) : this.tabs.length - 1;
 				this.tabs.splice(after + 1, 0, tab);
 			}
@@ -241,22 +275,45 @@ frappe.ui.baron.Tabs = class BaronTabs {
 		return this.tabs.find((t) => t.key === this.active_key) || null;
 	}
 
-	activate(key) {
+	activate(key, { replace = false } = {}) {
 		if (key === "home") {
-			frappe.ui.baron.go("/desk/desktop");
+			frappe.ui.baron.go("/desk/desktop", { replace });
 			return;
 		}
 		const tab = this.tabs.find((t) => t.key === key);
 		if (!tab) return;
 		if (key === this.active_key) return;
 		this.restoring = { key, scroll: tab.scroll || 0 };
-		frappe.ui.baron.go(tab.url);
+		frappe.ui.baron.go(tab.url, { replace });
+	}
+
+	// a tab whose address would create a fresh record if opened again
+	is_new_placeholder(tab) {
+		if (!tab || !tab.doctype || !tab.docname) return false;
+		if (tab.docname === "new") return true;
+		return tab.docname.startsWith("new-") && !locals[tab.doctype]?.[tab.docname];
+	}
+
+	// a record's values, without Frappe's internal "__" keys
+	snapshot(doc) {
+		try {
+			return JSON.stringify(doc, (key, value) => (key.startsWith("__") ? undefined : value));
+		} catch (e) {
+			return null;
+		}
 	}
 
 	is_dirty(tab) {
 		if (!tab || !tab.doctype) return false;
 		const doc = locals[tab.doctype]?.[tab.docname];
-		return Boolean(doc && doc.__unsaved);
+		if (!doc || !doc.__unsaved) return false;
+		if (doc.__islocal) {
+			const before = this.new_snapshots[`${tab.doctype}/${tab.docname}`];
+			// not settled yet, or could not compare: treat as untouched
+			if (!before) return false;
+			return this.snapshot(doc) !== before;
+		}
+		return true;
 	}
 
 	close(key, force) {
@@ -277,11 +334,23 @@ frappe.ui.baron.Tabs = class BaronTabs {
 		}
 		const index = this.tabs.indexOf(tab);
 		this.tabs.splice(index, 1);
+		// an unsaved new record: drop it and the "created from a link field"
+		// hand-off, so nothing reopens it afterwards
+		if (tab.docname && tab.docname.startsWith("new-")) {
+			const doc = locals[tab.doctype]?.[tab.docname];
+			if (doc && doc.__islocal) frappe.model.remove_from_locals(tab.doctype, tab.docname);
+			frappe._from_link = null;
+			frappe.route_options = null;
+		}
 		this.save();
 		if (key === this.active_key) {
-			const next = this.tabs[index] || this.tabs[index - 1];
-			if (next) this.activate(next.key);
-			else frappe.ui.baron.go("/desk/desktop");
+			// never land on a tab that would just create another new record
+			this.tabs = this.tabs.filter((t) => !this.is_new_placeholder(t));
+			const opener = tab.opener && this.tabs.find((t) => t.key === tab.opener);
+			const next =
+				opener || this.tabs[Math.min(index, this.tabs.length - 1)] || null;
+			if (next) this.activate(next.key, { replace: true });
+			else frappe.ui.baron.go("/desk/desktop", { replace: true });
 		} else {
 			this.render();
 		}
@@ -312,8 +381,9 @@ frappe.ui.baron.Tabs = class BaronTabs {
 
 	save() {
 		frappe.ui.baron.storage.set(this.storage_key, {
-			tabs: this.tabs.map(({ key, url, title, subtitle, app, doctype, docname, route }) => ({
+			tabs: this.tabs.map(({ key, url, title, subtitle, app, doctype, docname, route, opener }) => ({
 				key,
+				opener,
 				url,
 				title,
 				subtitle,
@@ -351,7 +421,8 @@ frappe.ui.baron.Tabs = class BaronTabs {
 						tab.key === this.active_key ? "active" : "",
 						tab.dirty ? "dirty" : "",
 					].join(" ");
-					return `<a class="${classes}" href="${encodeURI(tab.url || "#")}" data-key="${frappe.utils.escape_html(tab.key)}"
+					// tab.url is already percent-encoded (location.pathname)
+					return `<a class="${classes}" href="${frappe.utils.escape_html(tab.url || "#")}" data-key="${frappe.utils.escape_html(tab.key)}"
 						role="tab" aria-selected="${tab.key === this.active_key}" draggable="true" title="${tooltip}">
 						${this.tab_icon(tab)}
 						<span class="baron-tab-title">${title}</span>

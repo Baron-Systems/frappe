@@ -9,6 +9,38 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 	constructor() {
 		this.make();
 		this.bind();
+		this.setup_responsive();
+	}
+
+	// Going to phone width and back (e.g. the browser's device toolbar) left the
+	// side bar collapsed to nothing with its space still reserved: on phones
+	// Frappe closes it, saves that as the user's choice and pins inline
+	// heights. Put the desktop state back when we return to a wide window.
+	setup_responsive() {
+		const mq = window.matchMedia("(max-width: 767px)");
+		const pref_key = `baron_sidebar_expanded:${frappe.session.user}`;
+		$(document).on("sidebar-expand.baron_topbar", (e, data) => {
+			if (!mq.matches && data) frappe.ui.baron.storage.set(pref_key, !!data.sidebar_expand);
+		});
+		const on_change = () => {
+			if (!frappe.ui.baron.is_enabled()) return; // Frappe's own themes: untouched
+			this.toggle_drawer(false);
+			const sidebar = frappe.app?.sidebar;
+			if (!sidebar?.wrapper) return;
+			$(".body-sidebar, .body-sidebar-container .overlay").css("height", "");
+			$(".main-section").css("overflow", "");
+			document.body.style.overflow = "";
+			if (mq.matches) return;
+			sidebar.refresh(); // shows it again unless the page hides it
+			const expanded = frappe.ui.baron.storage.get(pref_key, true);
+			try {
+				expanded ? sidebar.open() : sidebar.close();
+			} catch (e) {
+				// side bar not built for this page
+			}
+		};
+		if (mq.addEventListener) mq.addEventListener("change", on_change);
+		else mq.addListener(on_change);
 	}
 
 	user_menu_items() {
@@ -71,6 +103,7 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 		this.$actions = $(`<div class="baron-bar-actions">
 			<button class="btn-reset baron-bar-btn baron-topbar-bell" aria-label="${__("الإشعارات")}" title="${__("الإشعارات")}">
 				${frappe.utils.icon("bell", "sm")}
+				<span class="baron-bell-dot" hidden></span>
 			</button>
 			<div class="dropdown baron-user-menu">
 				<button class="btn-reset baron-avatar-btn" data-toggle="dropdown" aria-haspopup="true"
@@ -95,6 +128,11 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 	}
 
 	bind() {
+		// unread dot: follows Frappe's own seen / unseen state
+		$(document).on("notifications-seen-change.baron_topbar", (e, seen) => {
+			this.$bar.find(".baron-bell-dot").prop("hidden", !!seen);
+		});
+
 		this.$bar.on("click", ".baron-topbar-bell", (e) => {
 			// keep frappe's "click outside closes notifications" handler from firing
 			e.stopPropagation();
@@ -156,5 +194,19 @@ frappe.ui.baron.Topbar = class BaronTopbar {
 			$dropdown.detach().appendTo($host);
 		}
 		$dropdown.toggleClass("hidden");
+		if (!$dropdown.hasClass("hidden")) this.mark_notifications_seen();
+	}
+
+	// what Frappe does when its own bell opens: mark seen, clear the dot on
+	// every open tab/device
+	mark_notifications_seen() {
+		const $dot = this.$bar.find(".baron-bell-dot");
+		if ($dot.prop("hidden")) return;
+		$dot.prop("hidden", true);
+		frappe.call("frappe.desk.doctype.notification_settings.notification_settings.set_seen_value", {
+			value: 1,
+			user: frappe.session.user,
+		});
+		frappe.call("frappe.desk.doctype.notification_log.notification_log.trigger_indicator_hide");
 	}
 };

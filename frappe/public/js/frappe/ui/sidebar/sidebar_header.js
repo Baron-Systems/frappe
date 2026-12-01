@@ -298,6 +298,11 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 	}
 	set_header_icon() {
 		let desktop_icon = this.get_desktop_icon_by_label(this.sidebar.sidebar_title);
+		// Baron themes: the app's dock tile (same colour as in the dock)
+		if (frappe.ui.baron?.is_enabled?.() && this.sidebar.sidebar_title) {
+			this.header_icon = frappe.ui.baron.app_tile(desktop_icon || this.sidebar.sidebar_title, 32);
+			return;
+		}
 		let desktop_icon_url =
 			desktop_icon && frappe.utils.get_desktop_icon(desktop_icon.label, "solid");
 		if (desktop_icon_url) {
@@ -356,6 +361,8 @@ frappe.ui.SidebarHeader = class SidebarHeader {
 					${
 						item.icon
 							? frappe.utils.icon(item.icon)
+							: frappe.ui.baron?.is_enabled?.()
+							? frappe.ui.baron.app_tile(item.label, 22)
 							: `<img
 							class="logo"
 							src="${item.icon_url}"

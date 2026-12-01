@@ -31,14 +31,17 @@ frappe.ui.baron.storage = {
 
 // Navigate inside the desk without a full reload. Accepts "/desk/..." urls (with
 // an optional query string) or absolute external urls.
-frappe.ui.baron.go = (url) => {
+// `replace`: swap the current history entry instead of adding one (used when a
+// tab is closed, so Back does not lead to the page that was just closed).
+frappe.ui.baron.go = (url, { replace = false } = {}) => {
 	if (!url) return;
 	if (url.startsWith("http://") || url.startsWith("https://")) {
 		window.open(url, "_blank", "noopener");
 		return;
 	}
 	if (window.location.pathname + window.location.search === url) return;
-	window.history.pushState(null, null, url);
+	if (replace) window.history.replaceState(null, null, url);
+	else window.history.pushState(null, null, url);
 	frappe.router.route();
 };
 
@@ -47,9 +50,36 @@ frappe.ui.baron.go = (url) => {
 // ---------------------------------------------------------------------------
 frappe.ui.baron.get_all_icons = () => {
 	let icons = frappe.desktop_icons;
-	if (!Array.isArray(icons) || !icons.length) icons = frappe.boot.desktop_layout;
-	if (!Array.isArray(icons) || !icons.length) icons = frappe.boot.desktop_icons;
+	if (!Array.isArray(icons) || !icons.length) icons = frappe.ui.baron.merge_layout(frappe.boot.desktop_layout);
 	return Array.isArray(icons) ? icons : [];
+};
+
+// A saved Desktop Layout is a snapshot of the icons at save time. Use it only
+// for what the user chose (order, hidden, folder), on top of the icons the user
+// may see *now*: apps installed later show up (at the end), icons the user lost
+// access to drop out. Folders the user made exist only in the layout and stay.
+frappe.ui.baron.merge_layout = (layout) => {
+	const current = Array.isArray(frappe.boot.desktop_icons) ? frappe.boot.desktop_icons : [];
+	if (!Array.isArray(layout) || !layout.length) return current;
+	const saved = {};
+	layout.forEach((icon) => {
+		if (icon && icon.label) saved[icon.label] = icon;
+	});
+	let next_idx = Math.max(0, ...layout.map((icon) => cint(icon && icon.idx))) + 1;
+	const merged = current.map((icon) => {
+		const mine = saved[icon.label];
+		if (!mine) return Object.assign({}, icon, { idx: next_idx++ });
+		return Object.assign({}, icon, {
+			idx: mine.idx,
+			hidden: mine.hidden,
+			parent_icon: mine.parent_icon,
+		});
+	});
+	const known = new Set(current.map((icon) => icon.label));
+	layout.forEach((icon) => {
+		if (icon && icon.icon_type === "Folder" && !known.has(icon.label)) merged.push(icon);
+	});
+	return merged;
 };
 
 // Returns top-level icons in desktop order, each with `children` (for folders /
@@ -206,6 +236,18 @@ frappe.ui.baron.icon_visual = (icon) => {
 	return `<span class="baron-app${svg_url ? " is-masked" : ""}" style="--h:${hue}" role="img" aria-label="${label}">${glyph}</span>`;
 };
 
+// The same coloured tile for an app wherever its icon appears (side bar header,
+// app switcher, home-page grid…), so an app keeps its dock colour everywhere.
+// `icon` is a desktop icon record or just its label.
+frappe.ui.baron.app_tile = (icon, size = 32, extra_class = "") => {
+	if (typeof icon === "string") {
+		icon = frappe.utils.get_desktop_icon_by_label(icon) || { label: icon };
+	}
+	return `<span class="baron-tile baron-app-tile ${extra_class}" style="--tile:${cint(size)}px">${frappe.ui.baron.icon_visual(
+		icon || {}
+	)}</span>`;
+};
+
 // ---------------------------------------------------------------------------
 // Dock
 // ---------------------------------------------------------------------------
@@ -217,6 +259,7 @@ frappe.ui.baron.Dock = class BaronDock {
 		this.make();
 		this.bind();
 		this.render();
+		this.on_route_change(); // set home-only visibility for the first page too
 	}
 
 	make() {
@@ -282,10 +325,14 @@ frappe.ui.baron.Dock = class BaronDock {
 		frappe.ui.baron.go(route);
 	}
 
+	// The dock lives on the home screen only (user's choice); other pages reach
+	// apps through the side bar's app switcher and the tabs bar.
 	on_route_change() {
 		this.is_home = frappe.ui.baron.is_home_route();
 		this.$dock.toggleClass("compact", !this.is_home);
-		document.body.classList.toggle("baron-dock-pinned", this.mode === "pinned" || this.is_home);
+		document.body.classList.toggle("baron-dock-off", !this.is_home);
+		document.body.classList.toggle("baron-dock-pinned", this.is_home);
+		if (!this.is_home) this.launcher.hide();
 		this.show();
 		this.update_running();
 	}
@@ -299,7 +346,7 @@ frappe.ui.baron.Dock = class BaronDock {
 	capacity() {
 		// how many app tiles fit; the rest live in the launcher
 		if (window.matchMedia("(max-width: 767px)").matches) return 4;
-		const tile = this.is_home ? 62 : 44;
+		const tile = this.is_home ? 52 : 38;
 		const available = Math.min(window.innerWidth - 96, 1100);
 		return Math.max(3, Math.floor((available - 70) / tile));
 	}
@@ -350,6 +397,7 @@ frappe.ui.baron.Dock = class BaronDock {
 	}
 
 	show() {
+		if (!this.is_home) return;
 		this.$dock.removeClass("is-hidden");
 	}
 
@@ -375,11 +423,11 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 				<div class="baron-launcher-title" hidden></div>
 				<div class="baron-launcher-grid"></div>
 				<div class="baron-launcher-foot">
-					<label class="baron-launcher-toggle">
-						<input type="checkbox" class="baron-dock-pin">
-						<span>${__("تثبيت الشريط السفلي دائمًا")}</span>
-					</label>
-					<span class="text-muted">${__("Enter لفتح أول نتيجة · Esc للإغلاق")}</span>
+					<button class="btn-reset baron-launcher-advanced" type="button" hidden>
+						${frappe.utils.icon("eye-off", "sm")}
+						<span>${__("إخفاء تطبيقات وإنشاء مجلدات")}</span>
+					</button>
+					<span class="text-muted baron-launcher-hint">${__("اسحب أي تطبيق لتغيير مكانه · Enter لفتح أول نتيجة · Esc للإغلاق")}</span>
 				</div>
 			</div>
 		</div>`).appendTo(document.body);
@@ -394,6 +442,11 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 			if (e.target === this.$overlay.get(0)) this.hide();
 		});
 		this.$overlay.find(".baron-launcher-close").on("click", () => this.hide());
+		this.$overlay.find(".baron-launcher-advanced").on("click", () => {
+			const desktop_page = frappe.pages?.desktop?.desktop_page;
+			this.hide();
+			if (desktop_page?.start_baron_edit_mode) desktop_page.start_baron_edit_mode();
+		});
 		this.$input.on("input", () => this.refresh());
 		this.$input.on("keydown", (e) => {
 			if (e.key === "Enter") {
@@ -405,6 +458,7 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 		});
 		this.$grid.on("click", ".baron-launcher-app", (e) => {
 			e.preventDefault();
+			if (this.dragging) return;
 			const icon = this.dock.icons_by_label[e.currentTarget.getAttribute("data-label")];
 			if (!icon) return;
 			if (icon.children && icon.children.length && icon.icon_type !== "Workspace") {
@@ -426,6 +480,10 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 		this.folder = folder || null;
 		this.$input.val("");
 		this.$overlay.find(".baron-dock-pin").prop("checked", this.dock.mode === "pinned");
+		// Frappe's edit mode lives on the home page only
+		this.$overlay
+			.find(".baron-launcher-advanced")
+			.prop("hidden", !(frappe.ui.baron.is_home_route() && frappe.pages?.desktop?.desktop_page));
 		this.refresh();
 		this.$overlay.prop("hidden", false);
 		setTimeout(() => this.$input.trigger("focus"), 20);
@@ -462,6 +520,9 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 			);
 			return;
 		}
+		// apps can be dragged to a new place only in the full, unfiltered list
+		const sortable = !query && !this.folder;
+		this.$grid.toggleClass("is-sortable", sortable);
 		this.$grid.html(
 			icons
 				.map((icon) => {
@@ -473,5 +534,76 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 				})
 				.join("")
 		);
+		this.setup_sorting(sortable);
+	}
+
+	// Drag & drop ordering. The order is saved to the user's Desktop Layout (the
+	// same record the home page uses), so the dock, the launcher and the home
+	// grid all follow it, on every device.
+	setup_sorting(enabled) {
+		if (this.sortable) {
+			this.sortable.destroy();
+			this.sortable = null;
+		}
+		if (!enabled || !window.Sortable) return;
+		this.sortable = new Sortable(this.$grid.get(0), {
+			draggable: ".baron-launcher-app",
+			animation: 160,
+			delay: 180,
+			delayOnTouchOnly: true,
+			ghostClass: "is-ghost",
+			chosenClass: "is-chosen",
+			onStart: () => {
+				this.dragging = true;
+			},
+			onEnd: (evt) => {
+				// let the click that ends a drag pass without opening the app
+				setTimeout(() => (this.dragging = false), 0);
+				if (evt.oldIndex === evt.newIndex) return;
+				const order = this.$grid
+					.find(".baron-launcher-app")
+					.toArray()
+					.map((el) => el.getAttribute("data-label"));
+				// after Sortable finishes its own clean-up (render() rebuilds the grid)
+				setTimeout(() => this.save_order(order), 0);
+			},
+		});
+	}
+
+	save_order(order) {
+		const position = {};
+		order.forEach((label, i) => (position[label] = i));
+		// top-level apps get their new index; apps inside folders keep theirs
+		const layout = frappe.ui.baron.get_all_icons().map((icon) => {
+			const copy = Object.assign({}, icon);
+			if (copy.label in position) copy.idx = position[copy.label];
+			return copy;
+		});
+		frappe.desktop_icons = layout;
+		frappe.boot.desktop_layout = layout;
+		this.dock.render();
+
+		const desktop_page = frappe.pages?.desktop?.desktop_page;
+		if (desktop_page) desktop_page.data = layout;
+		frappe
+			.xcall("frappe.desk.doctype.desktop_layout.desktop_layout.save_layout", {
+				user: frappe.session.user,
+				layout: JSON.stringify(layout),
+			})
+			.then(() => {
+				frappe.show_alert({ message: __("تم حفظ ترتيب التطبيقات"), indicator: "green" }, 2);
+				// the home page draws its grid once; redraw it with the new order
+				if (desktop_page && frappe.ui.baron.is_home_route()) {
+					try {
+						desktop_page.make(desktop_page.page);
+						desktop_page.setup();
+					} catch (e) {
+						// it will pick the order up on the next visit
+					}
+				}
+			})
+			.catch(() => {
+				frappe.show_alert({ message: __("تعذّر حفظ الترتيب"), indicator: "red" });
+			});
 	}
 };

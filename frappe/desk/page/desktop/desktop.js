@@ -220,7 +220,10 @@ class DesktopPage {
 		if (!this.data && saved_layout) {
 			this.save_layout(saved_layout);
 		} else if (Object.keys(this.data).length != 0) {
-			frappe.desktop_icons = this.data;
+			// keep apps installed / permitted after the layout was saved
+			frappe.desktop_icons = frappe.ui.baron?.merge_layout
+				? frappe.ui.baron.merge_layout(this.data)
+				: this.data;
 		} else {
 			frappe.desktop_icons = frappe.boot.desktop_icons;
 		}
@@ -312,11 +315,16 @@ class DesktopPage {
 			.html(`${frappe.utils.icon("layout-grid", "sm")}<span>${__("ترتيب التطبيقات")}</span>`)
 			.off("click")
 			.on("click", () => {
-				frappe.new_desktop_icons = JSON.parse(JSON.stringify(frappe.desktop_icons));
-				me.start_editing_layout();
+				// drag & drop window; Frappe's edit mode (hide, folders) is linked from it
+				if (frappe.ui.baron?.dock) frappe.ui.baron.dock.launcher.show();
+				else me.start_baron_edit_mode();
 			});
 
 		this.render_baron_board();
+	}
+	start_baron_edit_mode() {
+		frappe.new_desktop_icons = JSON.parse(JSON.stringify(frappe.desktop_icons));
+		this.start_editing_layout();
 	}
 	render_baron_board() {
 		const $board = this.page.body.find(".baron-home-board");
@@ -386,7 +394,8 @@ class DesktopPage {
 							: `<span class="baron-tile baron-tab-letter">${esc(
 									(r.title || "?").charAt(0).toUpperCase()
 							  )}</span>`;
-						return `<li><a href="${encodeURI(r.url)}">
+						// r.url is already percent-encoded (location.pathname)
+						return `<li><a href="${esc(r.url)}">
 							${visual}
 							<span class="baron-recent-text">
 								<span class="baron-recent-title">${esc(r.title || r.docname)}</span>

@@ -12,6 +12,15 @@ frappe.ui.form.on("Desktop Icon", {
 		});
 	},
 	refresh: function (frm) {
+		// Baron themes: preview the app tile exactly as the dock shows it
+		if (frappe.ui.baron?.is_enabled?.() && frm.doc.label) {
+			frm.dashboard.set_headline(
+				`<span style="display:inline-flex;align-items:center;gap:12px">
+					${frappe.ui.baron.app_tile(frm.doc, 40)}
+					<span>${__("هكذا تظهر أيقونة التطبيق في الشريط السفلي وفي كل مكان")}</span>
+				</span>`
+			);
+		}
 		if (frm.doc.link_to && frm.doc.link_type) {
 			frm.add_custom_button(
 				__("Workspace Sidebar"),

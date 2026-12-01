@@ -64,9 +64,12 @@ export default class ListFilter {
 	}
 
 	update_active_filter_label(label) {
-		$(`.inner-group-button[data-label="${encodeURIComponent("Saved Filters")}"] button`)
-			.contents()
-			.first()[0].textContent = label;
+		// the group is created with the *translated* label, so look it up the
+		// same way (the untranslated lookup found nothing in Arabic and threw)
+		const $btn = this.list_view.page.get_inner_group_button(__("Saved Filters")).find("button");
+		const text_node = $btn.contents().first()[0];
+		if (!text_node) return;
+		text_node.textContent = label === "Saved Filters" ? __("Saved Filters") : label;
 	}
 
 	bind_remove_filter(filter) {
