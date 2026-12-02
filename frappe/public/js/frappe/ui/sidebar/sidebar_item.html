@@ -31,7 +31,8 @@
                 {% if (item.show_arrow) { %}
                     {% icon = "chevron-right" %}
                 {% } %}
-				<span class="sidebar-item-icon text-ink-gray-7" item-icon="{{ icon }}">
+				{% let baron_hue = (icon && !item.show_arrow && frappe.ui.baron && frappe.ui.baron.icon_hue) ? frappe.ui.baron.icon_hue(item.label) : null %}
+				<span class="sidebar-item-icon text-ink-gray-7 {%= baron_hue !== null ? 'baron-hued' : '' %}" item-icon="{{ icon }}" {% if (baron_hue !== null) { %}style="--h: {%= baron_hue %}"{% } %}>
                     {% if (icon) { %}
                         {%= frappe.utils.icon(icon, "sm", "", "", "text-ink-gray-7 current-color", true) %}
                     {% } %}

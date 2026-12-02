@@ -530,28 +530,42 @@ html[data-brand="baron"] {
 	// ------------------------------------------------------------------------
 	// The chosen wallpaper is the background of every screen; cards, forms and
 	// lists keep their own surface on top of it.
-	&,
+	// It is painted ONCE, on a layer fixed to the window (body::after). Using
+	// background-attachment: fixed on the page and on the sticky bars inside
+	// the scrolling .main-section made the browser repaint those big gradients
+	// on every scroll frame, and the separately painted layers never lined up
+	// exactly — the slight "tremor" in the background.
+	& {
+		background-color: var(--bg-color);
+	}
 	body {
+		background: transparent;
+	}
+	body::after {
+		content: "";
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
 		background: var(--baron-wallpaper, var(--bg-color));
-		background-attachment: fixed;
 	}
 	.page-container {
 		background: transparent;
 	}
-	// The sticky page head must hide what scrolls under it, so it paints the
-	// same wallpaper, pinned to the window: no visible edge.
+	// The sticky page head hides what scrolls under it with a frosted veil
+	// (blur), so the wallpaper still shows through — no repainted wallpaper.
 	.page-head {
-		background: var(--baron-wallpaper, var(--bg-color));
-		background-attachment: fixed;
+		background: color-mix(in srgb, var(--bg-color) 35%, transparent);
+		backdrop-filter: blur(18px) saturate(1.2);
+		-webkit-backdrop-filter: blur(18px) saturate(1.2);
 	}
 	// Tabs bar and side bar: highly transparent, the wallpaper shows through.
-	// The tabs bar is sticky, so it paints the window-pinned wallpaper under a
-	// light veil: it looks see-through but content scrolling under it stays hidden.
+	// The tabs bar is sticky: a light veil + blur, so content scrolling under
+	// it is only a soft haze.
 	.baron-tabs {
-		background:
-			linear-gradient(var(--baron-bar-glass), var(--baron-bar-glass)),
-			var(--baron-wallpaper, var(--baron-tab-bar));
-		background-attachment: fixed;
+		background: var(--baron-bar-glass);
+		backdrop-filter: blur(20px) saturate(1.2);
+		-webkit-backdrop-filter: blur(20px) saturate(1.2);
 	}
 	.body-sidebar {
 		background: var(--baron-bar-glass) !important;
@@ -1467,4 +1481,35 @@ html:not([data-baron-wallpaper]),
 		radial-gradient(1px 1px at 60px 120px, rgba(217, 180, 63, 0.7), transparent) 0 0 / 310px 310px,
 		radial-gradient(900px 480px at 80% -5%, rgba(82, 104, 200, 0.3), transparent 62%),
 		linear-gradient(180deg, #050816 0%, #0b1433 60%, #16204a 100%);
+}
+
+// Light theme: the tabs bar is part of the wallpaper — no veil, only the blur
+// (for what scrolls under it) and its hairline; the gutter strip behind it
+// (body::before) keeps just the line too.
+html[data-brand="baron"]:not([data-theme="dark"]) {
+	.baron-tabs {
+		background: transparent;
+	}
+	body.baron-tabs-on::before {
+		background: transparent;
+	}
+	// page head (title bar): exactly the area under it — no veil, no colour
+	// shift (saturate), no bottom line; only a blur for what scrolls under it
+	.page-head {
+		background: transparent;
+		border-bottom-color: transparent;
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+	}
+}
+@media (max-width: 767px) {
+	html[data-brand="baron"]:not([data-theme="dark"]) {
+		.baron-tabs,
+		body.baron-tabs-on::before {
+			background: var(--baron-tab-bar);
+		}
+		.page-head {
+			background: var(--bg-color);
+		}
+	}
 }

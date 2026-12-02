@@ -59,7 +59,9 @@ html[data-brand="baron"]:not([data-theme="dark"]),
 
 	--bg-color: #f3f5fa;
 	--fg-color: #ffffff;
-	--card-bg: #ffffff;
+	// cards: a soft navy tint, a little see-through so the wallpaper shows
+	// (the solid version read as a flat grey sheet)
+	--card-bg: rgba(244, 246, 252, 0.62);
 	--navbar-bg: #ffffff;
 	--modal-bg: #ffffff;
 	--popover-bg: #ffffff;
@@ -91,13 +93,14 @@ html[data-brand="baron"]:not([data-theme="dark"]),
 	--date-active-text: #ffffff;
 	--checkbox-color: #{$baron-navy};
 	--checkbox-focus-shadow: 0 0 0 3px rgba(30, 42, 90, 0.18);
-	// fields (prototype: soft gray-blue fill, hairline border, navy focus ring)
-	--baron-field-bg: #f6f8fc;
+	// fields: white, so they stand out on the tinted cards; hairline border,
+	// navy focus ring
+	--baron-field-bg: #ffffff;
 	--baron-field-border: #dfe4ef;
 	--baron-field-border-hover: #c3cadd;
 	--baron-field-focus-bg: #ffffff;
 	--baron-field-ring: 0 0 0 3px rgba(30, 42, 90, 0.1);
-	--baron-grid-head-bg: #f3f5fa;
+	--baron-grid-head-bg: #eaeef8;
 
 	// status colours (prototype: ok / warn / bad / neutral). Frappe's "orange"
 	// is used for "Not Saved" → gold, like the prototype's unsaved badge.
@@ -1130,5 +1133,267 @@ html[data-brand="baron"]:not([data-theme="dark"]),
 		&:focus-within .match-type-dropdown-btn {
 			border-color: var(--primary) !important;
 		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Side bar icons in colour: each item gets a soft tile in its own hue (same
+// hue system as the dock tiles — frappe.ui.baron.icon_hue(label), set as --h
+// in sidebar_item.html). Active item: solid tile, white icon.
+// ---------------------------------------------------------------------------
+[data-brand="baron"] {
+	.sidebar-item-icon.baron-hued {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 26px;
+		height: 26px;
+		border-radius: 8px;
+		background: unquote("hsl(var(--h) 80% 94%)");
+		color: unquote("hsl(var(--h) 55% 42%)") !important;
+		transition:
+			background 0.15s,
+			color 0.15s;
+		svg,
+		.icon {
+			width: 16px;
+			height: 16px;
+			color: inherit !important;
+			stroke: currentColor;
+			--icon-stroke: currentColor;
+		}
+	}
+	.standard-sidebar-item:hover .sidebar-item-icon.baron-hued {
+		background: unquote("hsl(var(--h) 80% 89%)");
+	}
+	.standard-sidebar-item.active-sidebar .sidebar-item-icon.baron-hued {
+		background: unquote("hsl(var(--h) 55% 46%)");
+		color: #ffffff !important;
+	}
+}
+[data-brand="baron"][data-theme="dark"] {
+	.sidebar-item-icon.baron-hued {
+		background: unquote("hsl(var(--h) 45% 26% / 0.55)");
+		color: unquote("hsl(var(--h) 80% 74%)") !important;
+	}
+	.standard-sidebar-item:hover .sidebar-item-icon.baron-hued {
+		background: unquote("hsl(var(--h) 45% 30% / 0.75)");
+	}
+	.standard-sidebar-item.active-sidebar .sidebar-item-icon.baron-hued {
+		background: unquote("hsl(var(--h) 55% 50%)");
+		color: #ffffff !important;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Workspace cards: shortcuts + link cards in colour (shortcut_widget.js /
+// links_widget.js set --h from the widget's Color — automatic when Grey).
+// Shortcut: icon tile + label + count badge, no arrow. Link card: header
+// tile, a small icon per link, coloured hover.
+// ---------------------------------------------------------------------------
+[data-brand="baron"] {
+	.baron-wtile {
+		display: inline-grid;
+		place-items: center;
+		flex: none;
+		width: 34px;
+		height: 34px;
+		margin-inline-end: 10px;
+		border-radius: 10px;
+		background: unquote("hsl(var(--h) 80% 94%)");
+		color: unquote("hsl(var(--h) 55% 42%)");
+		svg,
+		.icon {
+			width: 17px;
+			height: 17px;
+			color: inherit;
+			stroke: currentColor;
+			--icon-stroke: currentColor;
+		}
+	}
+
+	// shortcuts
+	.widget.shortcut-widget-box.baron-colored {
+		min-height: 64px;
+		padding: 12px 14px;
+		border-radius: 14px;
+		border: 1px solid var(--border-color);
+		box-shadow: none;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			box-shadow 0.15s,
+			transform 0.15s;
+		.widget-head {
+			align-items: center;
+		}
+		.widget-title {
+			display: flex;
+			align-items: center;
+			font-size: 14px;
+			font-weight: 600;
+			color: var(--heading-color);
+		}
+		&:hover {
+			border-color: unquote("hsl(var(--h) 60% 72%)");
+			box-shadow: 0 8px 20px -12px unquote("hsl(var(--h) 60% 35% / 0.5)");
+			transform: translateY(-1px);
+		}
+	}
+	.baron-count {
+		min-width: 28px;
+		height: 24px;
+		padding: 0 10px;
+		border-radius: 999px;
+		background: unquote("hsl(var(--h) 80% 94%)");
+		color: unquote("hsl(var(--h) 55% 36%)");
+		font-size: 12px;
+		font-weight: 700;
+		line-height: 24px;
+		text-align: center;
+	}
+
+	// link cards
+	.widget.links-widget-box.baron-colored {
+		border-radius: 16px;
+		border: 1px solid var(--border-color);
+		border-top: 3px solid unquote("hsl(var(--h) 60% 55%)");
+		box-shadow: none;
+		.widget-title {
+			display: flex;
+			align-items: center;
+			font-size: 14px;
+			font-weight: 700;
+			color: var(--heading-color);
+		}
+		.widget-body {
+			gap: 2px;
+		}
+		.link-item {
+			display: flex;
+			align-items: center;
+			margin: 0 -6px;
+			padding: 5px 6px;
+			border-radius: 9px;
+			color: var(--text-color);
+			text-decoration: none;
+			transition: background 0.12s;
+			&:hover {
+				background: unquote("hsl(var(--h) 80% 96%)");
+				.link-text {
+					color: unquote("hsl(var(--h) 55% 36%)");
+				}
+			}
+		}
+		.link-content {
+			display: flex;
+			align-items: center;
+			min-width: 0;
+		}
+		.baron-wtile.baron-link-icon {
+			width: 24px;
+			height: 24px;
+			margin-inline-end: 9px;
+			border-radius: 7px;
+			svg,
+			.icon {
+				width: 13px;
+				height: 13px;
+			}
+		}
+	}
+}
+
+[data-brand="baron"][data-theme="dark"] {
+	.baron-wtile,
+	.baron-count {
+		background: unquote("hsl(var(--h) 45% 26% / 0.55)");
+		color: unquote("hsl(var(--h) 80% 74%)");
+	}
+	.widget.shortcut-widget-box.baron-colored:hover {
+		border-color: unquote("hsl(var(--h) 50% 45%)");
+	}
+	.widget.links-widget-box.baron-colored {
+		border-top-color: unquote("hsl(var(--h) 55% 50%)");
+		.link-item:hover {
+			background: unquote("hsl(var(--h) 45% 26% / 0.35)");
+			.link-text {
+				color: unquote("hsl(var(--h) 80% 78%)");
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Workspace pages: Frappe paints the whole area behind the cards with
+// --fg-color (desk/desktop.scss). In the dark theme that is navy and blends
+// in; in light it was a big white sheet. Let the wallpaper show there instead.
+// ---------------------------------------------------------------------------
+[data-brand="baron"]:not([data-theme="dark"]) [data-page-route="Workspaces"] .layout-main-section:not(.edit-mode) {
+	background-color: transparent;
+}
+
+// ---------------------------------------------------------------------------
+// List view details
+// ---------------------------------------------------------------------------
+[data-brand="baron"] {
+	// the sticky right column (count, comments, ♡) had its own --bg-color and a
+	// 2px border, so it read as a separate strip; it now matches its row
+	// transparent: it shows exactly what its row shows (the wallpaper, the
+	// header colour, the hover tint) instead of a colour of its own
+	.list-row .level-right,
+	.list-row-head .level-right {
+		background-color: transparent;
+		border-left: 0;
+		border-right: 0;
+	}
+
+	// page size (20 / 100 / 500 / 2500): one segmented control, the chosen
+	// size filled in the theme colour
+	.list-paging-area .btn-group {
+		gap: 2px;
+		padding: 2px;
+		border: 1px solid var(--border-color);
+		border-radius: 10px;
+		background: var(--card-bg);
+	}
+	.list-paging-area .btn-group .btn-paging {
+		min-width: 44px;
+		border: 0 !important;
+		border-radius: 8px !important;
+		background: transparent !important;
+		color: var(--text-muted);
+		font-weight: 500;
+		box-shadow: none;
+		&:hover {
+			background: var(--baron-tint) !important;
+			color: var(--text-color);
+		}
+		&.btn-info {
+			background: var(--primary) !important;
+			color: #ffffff !important;
+			font-weight: 600;
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Light theme: the see-through cards (see --card-bg) without stacked layers
+// ---------------------------------------------------------------------------
+[data-brand="baron"]:not([data-theme="dark"]) {
+	// sections inside a form page would add their own layer and look darker
+	.form-page .form-section,
+	.form-page .page-form {
+		background-color: transparent;
+	}
+	// sticky form tabs: blur what scrolls under the see-through bar
+	.form-tabs-list {
+		backdrop-filter: blur(16px) saturate(1.2);
+		-webkit-backdrop-filter: blur(16px) saturate(1.2);
+	}
+	// the grey "Activity" bar (Frappe gives it --bg-color)
+	.new-timeline .activity-title,
+	.new-timeline .timeline-actions {
+		background-color: transparent;
 	}
 }

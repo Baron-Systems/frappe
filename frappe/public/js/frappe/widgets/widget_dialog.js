@@ -251,6 +251,15 @@ class CardDialog extends WidgetDialog {
 				label: __("Label"),
 			},
 			{
+				// Baron themes: the card's colour (header tile + link icons)
+				fieldtype: "Select",
+				fieldname: "color",
+				label: __("Color"),
+				options: ["Grey", "Blue", "Green", "Red", "Orange", "Yellow", "Pink", "Cyan", "Purple"],
+				default: "Grey",
+				description: __("Grey = automatic colour from the card's name"),
+			},
+			{
 				fieldtype: "HTML Editor",
 				fieldname: "description",
 				label: __("Description"),
@@ -521,6 +530,40 @@ class ShortcutDialog extends WidgetDialog {
 			},
 			{
 				fieldtype: "Section Break",
+				fieldname: "appearance_section_break",
+				label: __("Appearance"),
+			},
+			{
+				fieldtype: "Icon",
+				fieldname: "icon",
+				label: __("Icon"),
+			},
+			{
+				fieldtype: "Column Break",
+				fieldname: "appearance_column_break",
+			},
+			{
+				fieldtype: "Select",
+				fieldname: "color",
+				label: __("Color"),
+				options: ["Grey", "Blue", "Green", "Red", "Orange", "Yellow", "Pink", "Cyan", "Purple"],
+				default: "Grey",
+				description: __("Grey = automatic colour from the shortcut's name"),
+				input_class: "color-select",
+				onchange: () => {
+					let color = this.dialog.fields_dict.color.value.toLowerCase();
+					let $select = this.dialog.fields_dict.color.$input;
+					if (!$select.parent().find(".color-box").get(0)) {
+						$(`<div class="color-box"></div>`).insertBefore($select.get(0));
+					}
+					$select
+						.parent()
+						.find(".color-box")
+						.get(0).style.backgroundColor = `var(--text-on-${color})`;
+				},
+			},
+			{
+				fieldtype: "Section Break",
 				fieldname: "filters_section_break",
 				label: __("Count Filter"),
 				hidden: 1,
@@ -539,25 +582,6 @@ class ShortcutDialog extends WidgetDialog {
 				fieldname: "count_section_break",
 				label: __("Count Customizations"),
 				hidden: 1,
-			},
-			{
-				fieldtype: "Select",
-				fieldname: "color",
-				label: __("Color"),
-				options: ["Grey", "Green", "Red", "Orange", "Pink", "Yellow", "Blue", "Cyan"],
-				default: "Grey",
-				input_class: "color-select",
-				onchange: () => {
-					let color = this.dialog.fields_dict.color.value.toLowerCase();
-					let $select = this.dialog.fields_dict.color.$input;
-					if (!$select.parent().find(".color-box").get(0)) {
-						$(`<div class="color-box"></div>`).insertBefore($select.get(0));
-					}
-					$select
-						.parent()
-						.find(".color-box")
-						.get(0).style.backgroundColor = `var(--text-on-${color})`;
-				},
 			},
 			{
 				fieldtype: "Data",

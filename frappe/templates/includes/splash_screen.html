@@ -25,9 +25,14 @@
 		.baron-splash-mark {
 			width: 120px;
 			height: 120px;
-			overflow: visible;
 			filter: drop-shadow(0 0 18px rgba(95, 168, 240, 0.35));
 			animation: baron-splash-pulse 1.8s ease-in-out 1.6s infinite;
+		}
+		.baron-splash-mark svg {
+			display: block;
+			width: 100%;
+			height: 100%;
+			overflow: visible;
 		}
 		.baron-splash-mark .stroke {
 			fill: none;
@@ -82,40 +87,6 @@
 	</style>
 	<!-- Baron "A" mark (same geometry as images/baron-logo.svg), in light blues
 	     so it reads on the night sky -->
-	<svg class="baron-splash-mark" viewBox="50 20 760 760" role="img" aria-label="Baron Systems">
-		<defs>
-			<linearGradient id="splash-left" x1="0" y1="1" x2="1" y2="0">
-				<stop offset="0" stop-color="#2a6fc9"/>
-				<stop offset="1" stop-color="#4f9be0"/>
-			</linearGradient>
-			<linearGradient id="splash-right" x1="0" y1="0" x2="1" y2="1">
-				<stop offset="0" stop-color="#4aa6e8"/>
-				<stop offset="1" stop-color="#7cc8f5"/>
-			</linearGradient>
-			<mask id="splash-traces" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="800">
-				<rect x="0" y="0" width="860" height="800" fill="#fff"/>
-				<g fill="none" stroke="#000" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M150 381 H440"/>
-					<path d="M300 381 Q316 381 324 367 L370 278"/>
-					<path d="M150 432 H254 Q268 432 282 422 Q296 412 314 412 H440"/>
-					<path d="M120 494 H224 Q238 494 252 484 L280 470"/>
-					<path d="M222 560 L165 668"/>
-				</g>
-				<g fill="#000">
-					<circle cx="381" cy="256" r="27"/>
-					<circle cx="304" cy="470" r="25"/>
-					<circle cx="229" cy="537" r="25"/>
-				</g>
-			</mask>
-		</defs>
-		<g class="fill" stroke-linejoin="round">
-			<path d="M432 66 L500 180 L246 664 L86 671 Z" fill="url(#splash-left)" stroke="url(#splash-left)" stroke-width="14" mask="url(#splash-traces)"/>
-			<path d="M517 214 L779 666 L607 666 L438 372 Z" fill="url(#splash-right)" stroke="url(#splash-right)" stroke-width="16"/>
-			<path d="M350 529 L486 529 L292 648 Z" fill="#3f8fe0" stroke="#3f8fe0" stroke-width="10"/>
-		</g>
-		<path class="stroke" pathLength="1" d="M432 66 L500 180 L246 664 L86 671 Z"/>
-		<path class="stroke two" pathLength="1" d="M517 214 L779 666 L607 666 L438 372 Z"/>
-		<path class="stroke three" pathLength="1" d="M350 529 L486 529 L292 648 Z"/>
-	</svg>
+	<div class="baron-splash-mark">{% include "templates/includes/baron_mark.html" %}</div>
 	<div class="baron-splash-bar" aria-hidden="true"></div>
 </div>

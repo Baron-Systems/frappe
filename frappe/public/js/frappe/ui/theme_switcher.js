@@ -166,8 +166,8 @@ frappe.ui.to_baron_theme = (theme_mode) => {
 	if (theme_mode === "automatic") {
 		return frappe.ui.dark_theme_media_query.matches ? "baron dark" : "baron";
 	}
-	// no choice yet or a dark one → Baron Night (the default); light ones → Baron
-	if (!theme_mode || theme_mode === "dark") return "baron dark";
+	// a dark one → Baron Night; no choice yet / light ones → Baron (the default)
+	if (theme_mode === "dark") return "baron dark";
 	return "baron";
 };
 

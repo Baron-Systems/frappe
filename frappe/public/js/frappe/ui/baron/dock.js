@@ -236,6 +236,35 @@ frappe.ui.baron.icon_visual = (icon) => {
 	return `<span class="baron-app${svg_url ? " is-masked" : ""}" style="--h:${hue}" role="img" aria-label="${label}">${glyph}</span>`;
 };
 
+// Colour chosen on a workspace card/shortcut → hue. Named colours (the
+// widget dialogs' list) and hex codes map to their hue; "Grey"/empty means
+// automatic: a stable hue from the label (same system as the app tiles).
+frappe.ui.baron.NAMED_HUES = {
+	blue: 215, green: 152, red: 352, orange: 28, yellow: 44, pink: 330, cyan: 190, purple: 268,
+	navy: 226, gold: 45,
+};
+frappe.ui.baron.color_hue = (color, label) => {
+	const value = String(color || "").trim().toLowerCase();
+	if (value in frappe.ui.baron.NAMED_HUES) return frappe.ui.baron.NAMED_HUES[value];
+	const hex = /^#?([0-9a-f]{6})$/.exec(value);
+	if (hex) {
+		const n = parseInt(hex[1], 16);
+		const r = ((n >> 16) & 255) / 255;
+		const g = ((n >> 8) & 255) / 255;
+		const b = (n & 255) / 255;
+		const max = Math.max(r, g, b);
+		const d = max - Math.min(r, g, b);
+		if (d) {
+			let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+			return Math.round(((h * 60) + 360) % 360);
+		}
+	}
+	return frappe.ui.baron.icon_hue(label);
+};
+// small coloured icon tile used on workspace cards (colour from --h on a parent)
+frappe.ui.baron.widget_tile = (icon, extra_class = "") =>
+	`<span class="baron-wtile ${extra_class}">${frappe.utils.icon(icon || "file-text", "sm")}</span>`;
+
 // The same coloured tile for an app wherever its icon appears (side bar header,
 // app switcher, home-page grid…), so an app keeps its dock colour everywhere.
 // `icon` is a desktop icon record or just its label.

@@ -16,7 +16,33 @@ export default class LinksWidget extends Widget {
 			label: this.label,
 			hidden: this.hidden,
 			description: this.description,
+			color: this.color,
 		};
+	}
+
+	// Baron themes: the card gets a coloured icon tile in its header and each
+	// link an icon in the card's colour (from the card's Color, automatic when
+	// empty) instead of the arrow
+	is_baron() {
+		return Boolean(frappe.ui.baron?.is_enabled?.());
+	}
+
+	set_title(max_chars) {
+		super.set_title(max_chars);
+		if (!this.is_baron()) return;
+		const hue = frappe.ui.baron.color_hue(this.color, this.label);
+		this.widget[0].style.setProperty("--h", hue);
+		this.widget.addClass("baron-colored");
+		const icon = this.icon && this.icon !== "es-line-filetype" ? this.icon : "layers";
+		this.title_field.prepend(frappe.ui.baron.widget_tile(icon));
+	}
+
+	baron_link_icon(item) {
+		if (item.icon) return item.icon;
+		const type = (item.link_type || "").toLowerCase();
+		if (type === "report") return "chart-column";
+		if (type === "page") return "layout-panel-left";
+		return "file-text";
 	}
 
 	set_body() {
@@ -78,6 +104,14 @@ export default class LinksWidget extends Widget {
 					</span>
 				`;
 
+			if (this.is_baron()) {
+				return `
+					<span class="link-content ellipsis">
+						${frappe.ui.baron.widget_tile(this.baron_link_icon(item), "baron-link-icon")}
+						<span class="link-text">${item.link_title}</span>
+					</span>
+				`;
+			}
 			return `
 				<span class="link-content ellipsis">
 					<span class="link-text">${item.link_title}</span>

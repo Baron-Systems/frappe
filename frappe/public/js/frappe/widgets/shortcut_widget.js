@@ -25,6 +25,35 @@ export default class ShortcutWidget extends Widget {
 		};
 	}
 
+	// Baron themes: a coloured icon tile before the label (colour from the
+	// shortcut's Color field, automatic when Grey/empty), no arrow
+	is_baron() {
+		return Boolean(frappe.ui.baron?.is_enabled?.());
+	}
+
+	baron_icon() {
+		if (this.icon) return this.icon;
+		if (this.type === "DocType" && this.doc_view === "New") return "plus";
+		return (
+			{
+				DocType: "file-text",
+				Report: "chart-column",
+				Page: "layout-panel-left",
+				Dashboard: "layout-dashboard",
+				URL: "external-link",
+			}[this.type] || "file-text"
+		);
+	}
+
+	set_title(max_chars) {
+		super.set_title(max_chars);
+		if (!this.is_baron()) return;
+		const hue = frappe.ui.baron.color_hue(this.color, this.label || this.link_to);
+		this.widget[0].style.setProperty("--h", hue);
+		this.widget.addClass("baron-colored");
+		this.title_field.prepend(frappe.ui.baron.widget_tile(this.baron_icon()));
+	}
+
 	setup_events() {
 		this.widget.click((e) => {
 			if (this.in_customize_mode) return;
@@ -69,11 +98,13 @@ export default class ShortcutWidget extends Widget {
 
 	set_actions() {
 		if (this.in_customize_mode) return;
-		let icon_to_append = frappe.utils.icon("es-line-arrow-up-right", "xs", "", "", "ml-2");
-		if (frappe.utils.is_rtl(frappe.boot.lang)) {
-			icon_to_append = frappe.utils.icon("es-line-arrow-up-left", "xs", "", "", "ml-2");
+		if (!this.is_baron()) {
+			let icon_to_append = frappe.utils.icon("es-line-arrow-up-right", "xs", "", "", "ml-2");
+			if (frappe.utils.is_rtl(frappe.boot.lang)) {
+				icon_to_append = frappe.utils.icon("es-line-arrow-up-left", "xs", "", "", "ml-2");
+			}
+			$(icon_to_append).appendTo(this.action_area);
 		}
-		$(icon_to_append).appendTo(this.action_area);
 
 		this.widget.addClass("shortcut-widget-box");
 
@@ -109,6 +140,11 @@ export default class ShortcutWidget extends Widget {
 
 		this.action_area.empty();
 		const label = get_label();
+		if (this.is_baron()) {
+			// count badge in the shortcut's own colour
+			$(`<div class="baron-count ellipsis">${__(label)}</div>`).appendTo(this.action_area);
+			return;
+		}
 		let color = this.color && count ? this.color.toLowerCase() : "gray";
 		$(
 			`<div class="indicator-pill no-indicator-dot ellipsis ${color}">${__(label)}</div>`

@@ -14,6 +14,7 @@ class WorkspaceLink(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		color: DF.Data | None
 		dependencies: DF.Data | None
 		description: DF.HTMLEditor | None
 		hidden: DF.Check

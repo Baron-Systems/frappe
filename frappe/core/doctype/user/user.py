@@ -1474,10 +1474,10 @@ def generate_keys(user: str):
 def to_baron_theme(theme: str | None) -> str:
 	"""Map any desk theme (incl. the removed Frappe ones) to a Baron theme.
 
-	No choice yet → Baron Night (the default); old light themes → Baron."""
+	No choice yet / old light themes → Baron (the default); dark ones → Baron Night."""
 	if theme in ("Baron", "Baron Dark"):
 		return theme
-	if not theme or theme in ("Dark", "Timeless Night", "Automatic"):
+	if theme in ("Dark", "Timeless Night"):
 		return "Baron Dark"
 	return "Baron"
 

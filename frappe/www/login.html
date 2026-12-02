@@ -68,7 +68,8 @@
 <main class="baron-login">
 	<section class="baron-login-panel">
 		<header class="baron-brand">
-			<img class="baron-brand-mark" src="{{ logo }}" alt="">
+			{# the logo's "A", drawn live and looping (same drawing as the loading screen) #}
+			<span class="baron-brand-mark">{% include "templates/includes/baron_mark.html" %}</span>
 			<div class="baron-brand-text" dir="ltr" lang="en">
 				<span class="baron-brand-kicker">AL BARON SYSTEMS</span>
 				<span class="baron-brand-name">Baron Systems</span>
