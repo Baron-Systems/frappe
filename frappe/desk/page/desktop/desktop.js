@@ -337,9 +337,7 @@ class DesktopPage {
 				this.render_baron_cards($board, settings);
 				const $cols = $(`<div class="baron-home-cols"></div>`).appendTo($board);
 				if (settings.show_recent) this.render_baron_recent($cols, settings.recent_limit);
-				if (settings.show_quick_create && settings.quick_create.length) {
-					this.render_baron_quick_create($cols, settings.quick_create);
-				}
+				this.render_baron_ai($cols, settings.ai);
 				if (!$cols.children().length) $cols.remove();
 				$cols.toggleClass("single", $cols.children().length === 1);
 			})
@@ -412,22 +410,25 @@ class DesktopPage {
 			<ul class="baron-recent">${rows}</ul>
 		</div>`);
 	}
-	render_baron_quick_create($cols, items) {
-		const esc = frappe.utils.escape_html;
-		const $panel = $(`<div class="baron-home-panel">
-			<div class="baron-home-panel-head"><h2>${__("إنشاء سريع")}</h2></div>
-			<div class="baron-quick">${items
-				.map(
-					(item) => `<button class="btn-reset" data-doctype="${esc(item.document_type)}">
-						<span class="baron-quick-plus">${frappe.utils.icon("plus", "sm")}</span>
-						<span>${esc(item.label ? __(item.label) : __("New {0}", [__(item.document_type)]))}</span>
-					</button>`
-				)
-				.join("")}</div>
-		</div>`).appendTo($cols);
-		$panel.on("click", "button[data-doctype]", (e) => {
-			frappe.new_doc(e.currentTarget.getAttribute("data-doctype"));
-		});
+	render_baron_ai($cols, ai) {
+		// the AI assistant chat (in place of the old quick create panel)
+		if (this.baron_ai) this.baron_ai.destroy();
+		this.baron_ai = null;
+		if (!ai) return;
+		if (ai.enabled && frappe.ui.baron?.AIChat) {
+			$cols.addClass("has-ai");
+			this.baron_ai = new frappe.ui.baron.AIChat($cols, ai);
+		} else if (ai.can_configure) {
+			$cols.append(`<div class="baron-home-panel baron-ai-off">
+				<div class="baron-home-panel-head"><h2>${__("المساعد الذكي")}</h2></div>
+				<div class="baron-ai-welcome">
+					<span class="baron-ai-welcome-mark">${frappe.utils.icon("sparkles", "lg")}</span>
+					<strong>${__("المساعد الذكي غير مفعّل")}</strong>
+					<p>${__("اختر مزوّد الذكاء الاصطناعي والمفتاح ومستوى الصلاحيات من إعدادات سطح المكتب.")}</p>
+					<a class="btn btn-default btn-sm" href="/desk/desktop-settings">${__("تفعيل المساعد")}</a>
+				</div>
+			</div>`);
+		}
 	}
 	setup() {
 		$(document).trigger("desktop_screen", { desktop: this });
@@ -441,6 +442,7 @@ class DesktopPage {
 		if (this.edit_mode || frappe.is_mobile()) return;
 		const me = this;
 		$(".desktop-edit").remove();
+		if (frappe.session.user !== "Administrator") return;
 		this.$desktop_edit_button = $(
 			"<button class='btn btn-reset desktop-edit'></button>"
 		).appendTo(document.body);
@@ -459,7 +461,7 @@ class DesktopPage {
 				label: "Edit Layout",
 				icon: "edit",
 				condition: function () {
-					return !me.edit_mode;
+					return !me.edit_mode && frappe.session.user === "Administrator";
 				},
 				onClick: function () {
 					frappe.new_desktop_icons = JSON.parse(JSON.stringify(frappe.desktop_icons));
@@ -497,6 +499,8 @@ class DesktopPage {
 	}
 
 	start_editing_layout() {
+		// hiding apps and making folders: the Administrator account only
+		if (frappe.session.user !== "Administrator") return;
 		this.edit_mode = true;
 		const me = this;
 		this.desktop_pane = new IconsPane();

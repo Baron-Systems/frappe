@@ -11,8 +11,15 @@
   "home_number_cards",
   "home_show_recent",
   "home_recent_limit",
-  "home_show_quick_create",
-  "home_quick_create"
+  "ai_section",
+  "ai_enabled",
+  "ai_provider",
+  "ai_model",
+  "ai_api_key",
+  "ai_base_url",
+  "ai_column",
+  "ai_access_level",
+  "ai_instructions"
  ],
  "fields": [
   {
@@ -55,24 +62,73 @@
    "label": "Recently Opened Limit"
   },
   {
-   "default": "1",
-   "fieldname": "home_show_quick_create",
-   "fieldtype": "Check",
-   "label": "Show Quick Create"
+   "fieldname": "ai_section",
+   "fieldtype": "Section Break",
+   "label": "AI Assistant"
   },
   {
-   "depends_on": "home_show_quick_create",
-   "fieldname": "home_quick_create",
-   "fieldtype": "Table",
-   "label": "Quick Create",
-   "options": "Desktop Quick Create"
+   "default": "0",
+   "fieldname": "ai_enabled",
+   "fieldtype": "Check",
+   "label": "Enable AI Assistant",
+   "description": "Shows a chat with the AI assistant on the home screen, for every desk user."
+  },
+  {
+   "default": "Anthropic",
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "Anthropic\nOpenAI\nOllama"
+  },
+  {
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_model",
+   "fieldtype": "Data",
+   "label": "Model",
+   "mandatory_depends_on": "eval:doc.ai_enabled && doc.ai_provider != 'Anthropic'",
+   "description": "Anthropic: leave empty for claude-opus-5-5. OpenAI / Ollama: the model name, as the provider writes it."
+  },
+  {
+   "depends_on": "eval:doc.ai_enabled && doc.ai_provider != 'Ollama'",
+   "fieldname": "ai_api_key",
+   "fieldtype": "Password",
+   "label": "API Key",
+   "length": 512
+  },
+  {
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_base_url",
+   "fieldtype": "Data",
+   "label": "Server URL",
+   "description": "Optional. Ollama: http://localhost:11434/v1 when empty. OpenAI: for an OpenAI-compatible server."
+  },
+  {
+   "fieldname": "ai_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Read data",
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_access_level",
+   "fieldtype": "Select",
+   "label": "Access Level",
+   "options": "Chat only\nRead data\nRead data and create drafts",
+   "description": "What the assistant may do. It always works with the permissions of the user who is chatting: it never sees or creates more than that user can. Drafts are created only after the user confirms, and are never submitted."
+  },
+  {
+   "depends_on": "ai_enabled",
+   "fieldname": "ai_instructions",
+   "fieldtype": "Small Text",
+   "label": "Extra Instructions",
+   "description": "Optional. Anything the assistant should know about your company or how to answer."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-30 12:00:00.000000",
+ "modified": "2026-12-02 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Desk",
  "name": "Desktop Settings",

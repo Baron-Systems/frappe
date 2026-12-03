@@ -509,10 +509,17 @@ frappe.ui.baron.Launcher = class BaronLauncher {
 		this.folder = folder || null;
 		this.$input.val("");
 		this.$overlay.find(".baron-dock-pin").prop("checked", this.dock.mode === "pinned");
-		// Frappe's edit mode lives on the home page only
+		// Frappe's edit mode (hide apps, folders): Administrator only, on the home page
 		this.$overlay
 			.find(".baron-launcher-advanced")
-			.prop("hidden", !(frappe.ui.baron.is_home_route() && frappe.pages?.desktop?.desktop_page));
+			.prop(
+				"hidden",
+				!(
+					frappe.session.user === "Administrator" &&
+					frappe.ui.baron.is_home_route() &&
+					frappe.pages?.desktop?.desktop_page
+				)
+			);
 		this.refresh();
 		this.$overlay.prop("hidden", false);
 		setTimeout(() => this.$input.trigger("focus"), 20);

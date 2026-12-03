@@ -66,6 +66,9 @@ dependencies = [
     "hiredis~=3.3.0",
     "requests-oauthlib~=2.0.0",
     "requests~=2.33.0",
+    # Baron AI assistant (frappe/desk/baron_ai.py)
+    "anthropic",
+    "openai",
     # We depend on internal attributes of RQ.
     # Do NOT add loose requirements on RQ versions.
     # Audit the code changes w.r.t. background_jobs.py before updating.

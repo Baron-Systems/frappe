@@ -51,6 +51,7 @@ import "./frappe/ui/baron/dock.js";
 import "./frappe/ui/baron/tabs.js";
 import "./frappe/ui/baron/topbar.js";
 import "./frappe/ui/baron/wallpaper.js";
+import "./frappe/ui/baron/ai_chat.js";
 import "./frappe/ui/baron/init.js";
 
 import "./frappe/model/model.js";

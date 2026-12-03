@@ -32281,3 +32281,179 @@ msgstr ""
 
 msgid "Add row"
 msgstr "إضافة صف"
+
+#: baron
+msgid "AI Assistant"
+msgstr "المساعد الذكي"
+
+#: baron
+msgid "Enable AI Assistant"
+msgstr "تفعيل المساعد الذكي"
+
+#: baron
+msgid "Shows a chat with the AI assistant on the home screen, for every desk user."
+msgstr "يعرض محادثة مع المساعد الذكي في الصفحة الرئيسية لكل مستخدمي النظام."
+
+#: baron
+msgid "Model"
+msgstr "النموذج"
+
+#: baron
+msgid "Anthropic: leave empty for claude-opus-5-5. OpenAI / Ollama: the model name, as the provider writes it."
+msgstr "Anthropic: اتركه فارغاً لاستخدام claude-opus-5-5. OpenAI / Ollama: اسم النموذج كما يكتبه المزوّد."
+
+#: baron
+msgid "Server URL"
+msgstr "رابط الخادم"
+
+#: baron
+msgid "Optional. Ollama: http://localhost:11434/v1 when empty. OpenAI: for an OpenAI-compatible server."
+msgstr "اختياري. Ollama: يُستخدم http://localhost:11434/v1 إذا تُرك فارغاً. OpenAI: لخادم متوافق مع OpenAI."
+
+#: baron
+msgid "Access Level"
+msgstr "مستوى الصلاحيات"
+
+#: baron
+msgid "Chat only"
+msgstr "محادثة فقط"
+
+#: baron
+msgid "Read data"
+msgstr "قراءة البيانات"
+
+#: baron
+msgid "Read data and create drafts"
+msgstr "قراءة البيانات وإنشاء مسودات"
+
+#: baron
+msgid "What the assistant may do. It always works with the permissions of the user who is chatting: it never sees or creates more than that user can. Drafts are created only after the user confirms, and are never submitted."
+msgstr "ما يُسمح للمساعد بفعله. يعمل دائماً بصلاحيات المستخدم الذي يحادثه، فلا يرى ولا يُنشئ أكثر مما يستطيعه هذا المستخدم. المسودات لا تُنشأ إلا بعد تأكيد المستخدم، ولا تُعتمد أبداً."
+
+#: baron
+msgid "Extra Instructions"
+msgstr "تعليمات إضافية"
+
+#: baron
+msgid "Optional. Anything the assistant should know about your company or how to answer."
+msgstr "اختياري. أي شيء يجب أن يعرفه المساعد عن شركتك أو عن طريقة الإجابة."
+
+#: baron
+msgid "AI Conversation"
+msgstr "محادثة الذكاء الاصطناعي"
+
+#: baron
+msgid "History"
+msgstr "السجل"
+
+#: baron
+msgid "Running"
+msgstr "قيد التشغيل"
+
+#: baron
+msgid "Idle"
+msgstr "خامل"
+
+#: baron
+msgid "The conversation as the user sees it (JSON)."
+msgstr "المحادثة كما يراها المستخدم (JSON)."
+
+#: baron
+msgid "The conversation as the AI provider needs it (JSON)."
+msgstr "المحادثة كما يحتاجها مزوّد الذكاء الاصطناعي (JSON)."
+
+#: baron
+msgid "Enter the API key of the AI provider, or turn the assistant off."
+msgstr "أدخل مفتاح API لمزوّد الذكاء الاصطناعي، أو أوقف المساعد."
+
+#: baron
+msgid "The AI assistant is turned off."
+msgstr "المساعد الذكي متوقف."
+
+#: baron
+msgid "The assistant did not answer in time. Try again."
+msgstr "لم يُجب المساعد في الوقت المحدد. حاول مرة أخرى."
+
+#: baron
+msgid "Write a message first."
+msgstr "اكتب رسالة أولاً."
+
+#: baron
+msgid "Wait for the assistant to finish answering."
+msgstr "انتظر حتى ينتهي المساعد من الإجابة."
+
+#: baron
+msgid "This draft was already handled."
+msgstr "تم التعامل مع هذه المسودة مسبقاً."
+
+#: baron
+msgid "The assistant is not allowed to create records."
+msgstr "المساعد غير مسموح له بإنشاء السجلات."
+
+#: baron
+msgid "The AI provider refused the API key. Check it in Desktop Settings."
+msgstr "رفض مزوّد الذكاء الاصطناعي مفتاح API. تحقق منه في إعدادات سطح المكتب."
+
+#: baron
+msgid "The AI provider is busy (rate limit). Try again in a minute."
+msgstr "مزوّد الذكاء الاصطناعي مشغول (تجاوز الحد). حاول بعد دقيقة."
+
+#: baron
+msgid "Could not reach the AI provider. Check the server's internet connection or the Server URL."
+msgstr "تعذّر الوصول إلى مزوّد الذكاء الاصطناعي. تحقق من اتصال الخادم بالإنترنت أو من رابط الخادم."
+
+#: baron
+msgid "The AI provider does not know this model. Check the model name in Desktop Settings."
+msgstr "مزوّد الذكاء الاصطناعي لا يعرف هذا النموذج. تحقق من اسم النموذج في إعدادات سطح المكتب."
+
+#: baron
+msgid "The assistant ran into an error: {0}"
+msgstr "واجه المساعد خطأً: {0}"
+
+#: baron
+msgid "Looking for: {0}"
+msgstr "البحث عن: {0}"
+
+#: baron
+msgid "Reading the fields of {0}"
+msgstr "قراءة حقول {0}"
+
+#: baron
+msgid "Searching {0}"
+msgstr "البحث في {0}"
+
+#: baron
+msgid "Calculating in {0}"
+msgstr "الحساب في {0}"
+
+#: baron
+msgid "Opening {0} {1}"
+msgstr "فتح {0} {1}"
+
+#: baron
+msgid "Preparing a draft {0}"
+msgstr "تجهيز مسودة {0}"
+
+#: baron
+msgid "Set the model name in Desktop Settings."
+msgstr "حدّد اسم النموذج في إعدادات سطح المكتب."
+
+#: baron
+msgid "The Python package {0} is not installed on the server. Run: bench pip install {0}"
+msgstr "حزمة Python ‏{0} غير مثبتة على الخادم. نفّذ: bench pip install {0}"
+
+#: baron
+msgid "Sorry, I can't help with that request."
+msgstr "عذراً، لا أستطيع المساعدة في هذا الطلب."
+
+#: baron
+msgid "(The answer was cut off because it was too long.)"
+msgstr "(انقطعت الإجابة لأنها طويلة جداً.)"
+
+#: baron
+msgid "I needed too many steps for this question. Try asking more precisely."
+msgstr "احتجت خطوات كثيرة جداً لهذا السؤال. حاول أن تسأل بشكل أدق."
+
+#: baron
+msgid "Enter the API key in Desktop Settings."
+msgstr "أدخل مفتاح API في إعدادات سطح المكتب."
