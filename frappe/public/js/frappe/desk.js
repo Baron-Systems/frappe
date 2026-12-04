@@ -360,9 +360,28 @@ frappe.Application = class Application {
 		frappe.user_roles = ["Guest"];
 		frappe.sys_defaults = {};
 	}
+	hide_splash() {
+		// Baron: right after signing in, the loading screen (the logo drawing
+		// itself) stays up for 3 seconds from the moment of login, then fades
+		// out; the desk is built underneath meanwhile. Other loads: at once.
+		let since = 0;
+		try {
+			since = Number(sessionStorage.getItem("baron_login_at")) || 0;
+			sessionStorage.removeItem("baron_login_at");
+		} catch (e) {
+			// storage blocked: no delay
+		}
+		const wait = since ? Math.min(3000, Math.max(0, 3000 - (Date.now() - since))) : 0;
+		const $splash = $(".splash");
+		if (!wait) {
+			$splash.remove();
+			return;
+		}
+		setTimeout(() => $splash.fadeOut(400, () => $splash.remove()), wait);
+	}
 	make_page_container() {
 		if ($("#body").length) {
-			$(".splash").remove();
+			this.hide_splash();
 			frappe.temp_container = $("<div id='temp-container' style='display: none;'>").appendTo(
 				"body"
 			);

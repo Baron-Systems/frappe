@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 20 760 760" aria-hidden="true">
+	<!-- Home screen watermark, night theme: light blues (like the loading screen).
+	     The logo's "A" drawing itself, in a loop: outlines trace in, the shape
+	     fills, holds, fades, again. Used as a CSS background (baron_ui.scss),
+	     the animation runs inside the image. Same geometry as baron-logo.svg. -->
+	<style>
+		.s {
+			fill: none;
+			stroke: #9fd8ff;
+			stroke-opacity: 0.55;
+			stroke-width: 6;
+			stroke-linejoin: round;
+			stroke-dasharray: 1;
+			stroke-dashoffset: 1;
+			animation: draw 7s ease-in-out infinite;
+		}
+		.s2 { animation-delay: 0.3s; }
+		.s3 { animation-delay: 0.6s; }
+		.f {
+			opacity: 0;
+			animation: fill 7s ease-in-out infinite;
+		}
+		@keyframes draw {
+			0% { stroke-dashoffset: 1; opacity: 1; }
+			28% { stroke-dashoffset: 0; }
+			80% { stroke-dashoffset: 0; opacity: 1; }
+			94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+		}
+		@keyframes fill {
+			0%, 22% { opacity: 0; }
+			40%, 78% { opacity: 0.2; }
+			92%, 100% { opacity: 0; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			.s { animation: none; stroke-dashoffset: 0; }
+			.f { animation: none; opacity: 0.2; }
+		}
+	</style>
+	<defs>
+		<linearGradient id="left" x1="0" y1="1" x2="1" y2="0">
+			<stop offset="0" stop-color="#2a6fc9"/>
+			<stop offset="1" stop-color="#4f9be0"/>
+		</linearGradient>
+		<linearGradient id="right" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#4aa6e8"/>
+			<stop offset="1" stop-color="#7cc8f5"/>
+		</linearGradient>
+		<linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#3f8fe0"/>
+			<stop offset="1" stop-color="#3f8fe0"/>
+		</linearGradient>
+		<mask id="t" maskUnits="userSpaceOnUse" x="0" y="0" width="860" height="800">
+			<rect width="860" height="800" fill="#fff"/>
+			<g fill="none" stroke="#000" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M150 381 H440"/>
+				<path d="M300 381 Q316 381 324 367 L370 278"/>
+				<path d="M150 432 H254 Q268 432 282 422 Q296 412 314 412 H440"/>
+				<path d="M120 494 H224 Q238 494 252 484 L280 470"/>
+				<path d="M222 560 L165 668"/>
+			</g>
+			<g fill="#000">
+				<circle cx="381" cy="256" r="27"/>
+				<circle cx="304" cy="470" r="25"/>
+				<circle cx="229" cy="537" r="25"/>
+			</g>
+		</mask>
+	</defs>
+	<g class="f" stroke-linejoin="round">
+		<path d="M432 66 L500 180 L246 664 L86 671 Z" fill="url(#left)" stroke="url(#left)" stroke-width="14" mask="url(#t)"/>
+		<path d="M517 214 L779 666 L607 666 L438 372 Z" fill="url(#right)" stroke="url(#right)" stroke-width="16"/>
+		<path d="M350 529 L486 529 L292 648 Z" fill="url(#bar)" stroke="url(#bar)" stroke-width="10"/>
+	</g>
+	<path class="s" pathLength="1" d="M432 66 L500 180 L246 664 L86 671 Z"/>
+	<path class="s s2" pathLength="1" d="M517 214 L779 666 L607 666 L438 372 Z"/>
+	<path class="s s3" pathLength="1" d="M350 529 L486 529 L292 648 Z"/>
+</svg>

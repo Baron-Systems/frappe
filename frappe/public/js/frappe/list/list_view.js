@@ -561,9 +561,13 @@ frappe.views.ListView = class ListView extends frappe.views.BaseList {
 
 		return `<div class="msg-box no-border">
 			<div class="mb-4">
-			  	<svg class="icon icon-xl" style="stroke: var(--text-light);">
+				${
+					frappe.ui.baron?.is_enabled?.()
+						? frappe.ui.baron.draw_mark("once")
+						: `<svg class="icon icon-xl" style="stroke: var(--text-light);">
 					<use href="#icon-small-file"></use>
-				</svg>
+				</svg>`
+				}
 			</div>
 			<p>${no_result_message}</p>
 			${new_button}

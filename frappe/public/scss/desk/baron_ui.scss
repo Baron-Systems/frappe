@@ -1785,24 +1785,6 @@ html[data-brand="baron"] {
 		color: var(--text-muted);
 		font-size: 12.5px;
 	}
-	.baron-ai-dots {
-		display: inline-flex;
-		gap: 4px;
-		i {
-			width: 6px;
-			height: 6px;
-			border-radius: 50%;
-			background: var(--primary);
-			animation: baron-ai-dot 1.2s infinite ease-in-out;
-			&:nth-child(2) {
-				animation-delay: 0.15s;
-			}
-			&:nth-child(3) {
-				animation-delay: 0.3s;
-			}
-		}
-	}
-
 	// proposed draft
 	.baron-ai-action {
 		margin-top: 10px;
@@ -1925,15 +1907,120 @@ html[data-brand="baron"] {
 		}
 	}
 }
-@keyframes baron-ai-dot {
-	0%,
-	80%,
-	100% {
-		opacity: 0.3;
-		transform: translateY(0);
+
+
+// ---------------------------------------------------------------------------
+// The logo as a watermark behind the home screen, and the logo that draws
+// itself (the AI assistant while it thinks, empty lists).
+// ---------------------------------------------------------------------------
+html[data-brand="baron"] {
+	// The logo drawing itself, in a loop, in the middle of the home screen just
+	// above the dock (html.baron-on-home, set by the dock on route change). It is
+	// its own fixed layer (html::after: after body::after in paint order, so
+	// above the wallpaper and still below all content), so the animation
+	// repaints only the logo, never the wallpaper. The animation is inside the
+	// SVG files.
+	&.baron-on-home::after {
+		content: "";
+		position: fixed;
+		z-index: -1;
+		inset-inline: 0;
+		margin-inline: auto;
+		bottom: calc(var(--baron-dock-space) - 14px);
+		width: min(24vh, 220px);
+		aspect-ratio: 1;
+		pointer-events: none;
+		background: url("/assets/frappe/images/baron-watermark.svg") center / contain no-repeat;
+	}
+	&.baron-on-home[data-theme="dark"]::after {
+		background-image: url("/assets/frappe/images/baron-watermark-dark.svg");
+	}
+	@media (max-width: 767px) {
+		&.baron-on-home::after {
+			width: min(35vw, 150px);
+		}
+	}
+
+	// the self-drawing "A" (frappe.ui.baron.draw_mark in dock.js)
+	.baron-draw-mark {
+		display: block;
+		flex: none;
+		overflow: visible;
+		path {
+			fill: currentColor;
+			fill-opacity: 0;
+			stroke: currentColor;
+			stroke-linejoin: round;
+			stroke-dasharray: 1;
+			stroke-dashoffset: 1;
+		}
+		path:nth-child(2) {
+			animation-delay: 0.2s !important;
+		}
+		path:nth-child(3) {
+			animation-delay: 0.4s !important;
+		}
+	}
+	// the AI assistant is thinking: draws, holds, fades, again
+	.baron-draw-mark.loop {
+		width: 22px;
+		height: 22px;
+		color: var(--primary);
+		path {
+			stroke-width: 44;
+			animation: baron-mark-loop 2.6s ease-in-out infinite;
+		}
+	}
+	&[data-theme="dark"] .baron-draw-mark.loop {
+		color: #8ea0f0;
+	}
+	// empty list: draws once (again each time the empty state is shown)
+	.baron-draw-mark.once {
+		width: 64px;
+		height: 64px;
+		margin-inline: auto;
+		color: color-mix(in srgb, var(--primary) 70%, var(--text-light));
+		path {
+			stroke-width: 22;
+			animation: baron-mark-once 1.4s ease-in-out forwards;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.baron-draw-mark path {
+			animation: none !important;
+			stroke-dashoffset: 0;
+		}
+		.baron-draw-mark.once path {
+			fill-opacity: 0.12;
+		}
+	}
+}
+
+@keyframes baron-mark-loop {
+	0% {
+		stroke-dashoffset: 1;
+		opacity: 1;
 	}
 	40% {
+		stroke-dashoffset: 0;
+	}
+	75% {
+		stroke-dashoffset: 0;
 		opacity: 1;
-		transform: translateY(-3px);
+	}
+	92%,
+	100% {
+		stroke-dashoffset: 0;
+		opacity: 0;
+	}
+}
+@keyframes baron-mark-once {
+	70% {
+		stroke-dashoffset: 0;
+		fill-opacity: 0;
+	}
+	100% {
+		stroke-dashoffset: 0;
+		fill-opacity: 0.12;
 	}
 }

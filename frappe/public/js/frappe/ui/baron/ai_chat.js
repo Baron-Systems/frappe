@@ -307,7 +307,7 @@ frappe.ui.baron.AIChat = class BaronAIChat {
 		return `<div class="baron-ai-msg assistant pending">
 			<span class="baron-ai-avatar">${this.icon("sparkles")}</span>
 			<div class="baron-ai-bubble">
-				<span class="baron-ai-dots"><i></i><i></i><i></i></span>
+				${frappe.ui.baron.draw_mark("loop")}
 				<span class="baron-ai-step">${frappe.utils.escape_html(step || __("يفكر…"))}</span>
 			</div>
 		</div>`;

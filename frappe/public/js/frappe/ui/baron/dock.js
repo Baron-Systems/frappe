@@ -11,6 +11,18 @@ frappe.ui.baron.is_home_route = (route) => {
 	return !route.length || route[0] === "" || route[0] === "desktop";
 };
 
+// The logo's "A" as three outlines that draw themselves (same geometry as
+// images/baron-logo.svg). No ids inside, so it can appear many times on a page.
+// "loop": draws, holds, fades, again (the AI assistant while it thinks);
+// "once": draws once and fills faintly (empty lists). Styles: .baron-draw-mark
+// in baron_ui.scss.
+frappe.ui.baron.draw_mark = (mode = "loop") => `<svg class="baron-draw-mark ${mode}"
+	viewBox="50 20 760 760" aria-hidden="true" focusable="false">
+	<path pathLength="1" d="M432 66 L500 180 L246 664 L86 671 Z"/>
+	<path pathLength="1" d="M517 214 L779 666 L607 666 L438 372 Z"/>
+	<path pathLength="1" d="M350 529 L486 529 L292 648 Z"/>
+</svg>`;
+
 frappe.ui.baron.storage = {
 	get(key, fallback = null) {
 		try {
@@ -361,6 +373,8 @@ frappe.ui.baron.Dock = class BaronDock {
 		this.$dock.toggleClass("compact", !this.is_home);
 		document.body.classList.toggle("baron-dock-off", !this.is_home);
 		document.body.classList.toggle("baron-dock-pinned", this.is_home);
+		// the logo watermark behind the home screen (baron_ui.scss)
+		document.documentElement.classList.toggle("baron-on-home", this.is_home);
 		if (!this.is_home) this.launcher.hide();
 		this.show();
 		this.update_running();
